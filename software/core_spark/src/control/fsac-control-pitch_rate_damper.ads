@@ -49,7 +49,8 @@
    --    C5  Hold counter.     0 after a valid frame, +1 per invalid frame,
    --                          never above Max_Uncorrected_Frames.
    --    C6  Status truth.     Saturated means the command is at the position
-   --                          limit; Rate_Limited means the rate limiter acted.
+   --                          limit (proved). That Rate_Limited means the rate
+   --                          limiter acted is shown by test, not by proof.
    --    C7  Closed state.     If the state is consistent with the parameters
    --                          before the call, it is consistent after it
    --                          (so the property holds for the whole flight, by
@@ -60,12 +61,14 @@
 
 --  WHAT THE PROOF DOES NOT SHOW (important for the safety case)
    -- the proof shows that the software cannot overflow, cannot exceed its
-   -- limits, and implements the law above, it does NOT show that this law
-   -- stabilizes the airframe; closed-loop stability, gain and phase margins,
-   -- and behaviour at the actuator limits come from analysis and simulation
-   -- of the plant (models/, verification/mil/), and are separate evidence in
-   -- the safety case. A correct implementation of a wrong gain is still a
-   -- wrong controller, keep the two kinds of evidence distinct
+   -- limits and keeps the contract C1 to C8, but it does not show that the
+   -- body computes exactly the law above (the unit tests do), and it does NOT
+   -- show that this law stabilizes the airframe; closed-loop stability, gain
+   -- and phase margins, and behaviour at the actuator limits come from
+   -- analysis and simulation of the plant (models/, verification/mil/), and
+   -- are separate evidence in the safety case. A correct implementation of a
+   -- wrong gain is still a wrong controller, keep the two kinds of evidence
+   -- distinct
 
 --  STATE AND REUSE
    -- the state is passed in and out explicitly (no package variables); each

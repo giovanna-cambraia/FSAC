@@ -70,9 +70,11 @@
  *   TRANSMIT : command word only. Length = 2 bytes.
  *   Command word: bits 15..11 RT address, bit 10 T/R (1 = FSAC transmits),
  *                 bits 9..5 subaddress, bits 4..0 word count.
- *   A word count of 0 means 32 words in MIL-STD-1553B; 32 is above the limit
- *   of 8 and is never listed, so it ends as REJ_NOT_LISTED. Subaddresses 0 and
- *   31 are mode codes in the standard; no mode code is listed.
+ *   A word count of 0 means 32 words in MIL-STD-1553B. A transmit request with
+ *   count 0 is not listed and ends as REJ_NOT_LISTED. A receive frame with
+ *   count 0 implies 66 bytes: it ends as REJ_LENGTH if it is more than 18 bytes
+ *   long, otherwise as REJ_FRAMING. Subaddresses 0 and 31 are mode codes in the
+ *   standard; no mode code is listed.
  *
  * TIMING BUDGET
  *   One fsac_gw_process: constant and tiny (at most 18 bytes read). Not
