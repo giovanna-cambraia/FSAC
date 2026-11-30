@@ -22,7 +22,7 @@
    -- (tools/codegen/), and loaded with the software image; predicates here
    -- are the last gate: a parameter set that violates them fails to build or
    -- fails the debug-time predicate check, and is rejected by the loader's
-   -- consistency test (HLR-CTL-002)
+   -- consistency test (HLR-CTL-0012)
 
 -- TWO PARAMETERS GROUPS
    --  1. Pitch_Rate_Params   (one set per flight condition, see Gain_Schedule)
@@ -95,7 +95,7 @@ is
    -- non-negative of a surface command or command change
 
    Max_Integrator_Authority   : constant Surface_Limit := 19_660;
-   -- 0.30 of full travel (0.30 * 6553 = 19660.8, rounded down so the
+   -- 0.30 of full travel (0.30 * 65536 = 19660.8, rounded down so the
    -- stated limit is never exceeded), HLR-CTL-0005
 
    -- pitch-rate damper parameters
