@@ -1,0 +1,60 @@
+# ===========================================================================
+# FSAC - Flight Stability Augmentation Computer
+# ===========================================================================
+# File        : traceability/links/num.links
+# Module      : Trace links for the HLR-NUM requirements (numeric kernel)
+# Language    : Link file read by traceability/trace_check.py
+# Requirements: HLR-NUM-0010 .. HLR-NUM-0017 (docs/03_requirements/HLR/HLR_NUM.md)
+#
+# PURPOSE
+#   Says where the evidence for each numeric-kernel requirement is. Each line
+#   is one claim: "this target is evidence of this requirement".
+#   trace_check.py verifies that every target file exists and that every
+#   anchor text is found in it. It does NOT run anything.
+#
+# WHAT A PROOF LINK CLAIMS
+#   That GNATprove proved the postcondition of the function named at the
+#   anchor, in the run recorded in docs/05_security/PSecAC.md, section 6.1
+#   (218 checks, all proved). It does not mean the requirement is the right
+#   one, and it does not rerun the prover.
+#
+# WHAT A TEST LINK CLAIMS
+#   That the group named at the anchor exists in test_core.adb and checks
+#   this requirement, and that it passed in the run of PSecAC.md section 6.1
+#   (127 passed, 0 failed). A group can cover only part of a requirement; the
+#   limits are in HLR_NUM.md, note 3.
+#
+# RULES USED WHEN WRITING THIS FILE
+#   L-1  A link is a claim of evidence, so it is written only where the
+#        evidence exists and its anchor has been seen.
+#   L-2  A test link names a test GROUP, never just the file.
+#
+# NOT LINKED ON PURPOSE
+#   HLR-NUM-0018   Constant execution time is not measured, and the rule "no
+#                  raw operators on Q16" is checked by no tool. "Global => null"
+#                  appears on every function, so it is not a usable anchor.
+#   Implementation links   The body (.adb) was not read; no anchor is known.
+#   HLR-NUM-0017 test link is partial: To_Rate_Error has no test and
+#                  To_Surface_Cmd is tested on the high side only.
+# ===========================================================================
+
+
+HLR-NUM-0010 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Saturate
+HLR-NUM-0010 | test  | software/core_spark/tests/test_core.adb#N-01 Saturate
+HLR-NUM-0011 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Clamp
+HLR-NUM-0011 | test  | software/core_spark/tests/test_core.adb#N-05 Clamp
+HLR-NUM-0012 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Add_Sat
+HLR-NUM-0012 | test  | software/core_spark/tests/test_core.adb#N-02 Add_Sat, Sub_Sat
+HLR-NUM-0013 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Sub_Sat
+HLR-NUM-0013 | test  | software/core_spark/tests/test_core.adb#N-02 Add_Sat, Sub_Sat
+HLR-NUM-0014 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Mul_Q
+HLR-NUM-0014 | test  | software/core_spark/tests/test_core.adb#N-03 Mul_Q
+HLR-NUM-0015 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Mul_Q
+HLR-NUM-0015 | test  | software/core_spark/tests/test_core.adb#Truncation toward zero, symmetric in sign
+HLR-NUM-0016 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Neg
+HLR-NUM-0016 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Abs_Q
+HLR-NUM-0016 | test  | software/core_spark/tests/test_core.adb#N-04 Neg, Abs_Q
+HLR-NUM-0017 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function To_Body_Rate
+HLR-NUM-0017 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function To_Rate_Error
+HLR-NUM-0017 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function To_Surface_Cmd
+HLR-NUM-0017 | test  | software/core_spark/tests/test_core.adb#N-06 Narrowing conversions

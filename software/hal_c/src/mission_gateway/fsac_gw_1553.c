@@ -72,6 +72,7 @@
 */
 
 #include <stdbool.h>
+#include <stddef.h>
 
 #include "fsac_gw_1553.h"
 
