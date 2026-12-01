@@ -2,13 +2,14 @@
 # FSAC - Flight Stability Augmentation Computer
 # ===========================================================================
 # File        : traceability/links/num.links
-# Module      : Trace links for the HLR-NUM requirements (numeric kernel)
+# Module      : Trace links for the HLR-NUM requirements (types and kernel)
 # Language    : Link file read by traceability/trace_check.py
-# Requirements: HLR-NUM-0010 .. HLR-NUM-0017 (docs/03_requirements/HLR/HLR_NUM.md)
+# Requirements: HLR-NUM-0001 .. HLR-NUM-0006, HLR-NUM-0010 .. HLR-NUM-0017
+#               (docs/03_requirements/HLR/HLR_NUM.md, revision 2)
 #
 # PURPOSE
-#   Says where the evidence for each numeric-kernel requirement is. Each line
-#   is one claim: "this target is evidence of this requirement".
+#   Says where the evidence for each numeric requirement is. Each line is one
+#   claim: "this target is evidence of this requirement".
 #   trace_check.py verifies that every target file exists and that every
 #   anchor text is found in it. It does NOT run anything.
 #
@@ -24,6 +25,11 @@
 #   (127 passed, 0 failed). A group can cover only part of a requirement; the
 #   limits are in HLR_NUM.md, note 3.
 #
+# WHAT AN INSPECTION LINK CLAIMS
+#   That the declaration or comment at the anchor exists and says what the
+#   requirement says. Nothing was run. The compile-time checks of
+#   fsac-types.ads show only that the build did not stop (HLR_NUM.md, note 7).
+#
 # RULES USED WHEN WRITING THIS FILE
 #   L-1  A link is a claim of evidence, so it is written only where the
 #        evidence exists and its anchor has been seen.
@@ -33,12 +39,37 @@
 #   HLR-NUM-0018   Constant execution time is not measured, and the rule "no
 #                  raw operators on Q16" is checked by no tool. "Global => null"
 #                  appears on every function, so it is not a usable anchor.
-#   Implementation links   The body (.adb) was not read; no anchor is known.
+#   HLR-NUM-0001   The "integer arithmetic only" part has no evidence (note 8).
+#                  Only the representation is linked.
+#   HLR-NUM-0006   The "differences only" rule for Frame_Count has no evidence.
+#                  Only the declarations are linked.
+#   HLR-NUM-0004/0005  No test link: no test checks a range as such, and no
+#                  test builds a Gain.
 #   HLR-NUM-0017 test link is partial: To_Rate_Error has no test and
 #                  To_Surface_Cmd is tested on the high side only.
+#   Implementation links   The body (.adb) was not read; no anchor is known.
 # ===========================================================================
 
 
+HLR-NUM-0001 | inspection | software/core_spark/src/types/fsac-types.ads#type Q16 is range
+HLR-NUM-0001 | inspection | software/core_spark/src/types/fsac-types.ads#for Q16'Size use 32;
+HLR-NUM-0002 | inspection | software/core_spark/src/types/fsac-types.ads#WHY THE RANGE IS SYMMETRIC
+HLR-NUM-0002 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Neg
+HLR-NUM-0002 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Abs_Q
+HLR-NUM-0002 | test  | software/core_spark/tests/test_core.adb#N-04 Neg, Abs_Q
+HLR-NUM-0003 | inspection | software/core_spark/src/types/fsac-types.ads#type Wide is range
+HLR-NUM-0003 | inspection | software/core_spark/src/types/fsac-types.ads#Product of two Q16 values no longer fits in Wide with margin
+HLR-NUM-0003 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Mul_Q
+HLR-NUM-0004 | inspection | software/core_spark/src/types/fsac-types.ads#subtype Body_Rate is Q16
+HLR-NUM-0004 | inspection | software/core_spark/src/types/fsac-types.ads#subtype Rate_Error is Q16
+HLR-NUM-0004 | inspection | software/core_spark/src/types/fsac-types.ads#subtype Surface_Cmd is Q16
+HLR-NUM-0004 | inspection | software/core_spark/src/types/fsac-types.ads#Rate_Error must cover the difference of two Body_Rate values
+HLR-NUM-0005 | inspection | software/core_spark/src/types/fsac-types.ads#subtype Gain is Q16
+HLR-NUM-0005 | inspection | software/core_spark/src/types/fsac-types.ads#Worst-case gain times error overflows the wide product type
+HLR-NUM-0006 | inspection | software/core_spark/src/types/fsac-types.ads#type Axis is (Pitch, Roll, Yaw);
+HLR-NUM-0006 | inspection | software/core_spark/src/types/fsac-types.ads#type Lane_Id is (Lane_A, Lane_B, Lane_C);
+HLR-NUM-0006 | inspection | software/core_spark/src/types/fsac-types.ads#subtype Sensor_Id is Positive range
+HLR-NUM-0006 | inspection | software/core_spark/src/types/fsac-types.ads#type Frame_Count is mod 2**32;
 HLR-NUM-0010 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Saturate
 HLR-NUM-0010 | test  | software/core_spark/tests/test_core.adb#N-01 Saturate
 HLR-NUM-0011 | proof | software/core_spark/src/math/fsac-fixed_math.ads#function Clamp

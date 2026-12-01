@@ -1,0 +1,75 @@
+# ===========================================================================
+# FSAC - Flight Stability Augmentation Computer
+# ===========================================================================
+# File        : traceability/links/hsi.links
+# Module      : Trace links for the HLR-HSI requirements (sensor driver)
+# Language    : Link file read by traceability/trace_check.py
+# Requirements: HLR-HSI-0001 .. HLR-HSI-0013
+#               (docs/03_requirements/HLR/HLR_HSI.md, revision 1)
+#
+# PURPOSE
+#   Says where the evidence for each sensor-driver requirement is. Each line
+#   is one claim: "this target is evidence of this requirement".
+#   trace_check.py verifies that every target file exists and that every
+#   anchor text is found in it. It does NOT run anything.
+#
+# WHAT A TEST LINK CLAIMS
+#   That the test function named at the anchor exists in test_sensor_ingest.c
+#   and checks this requirement, and that the file passed in the run recorded
+#   in docs/05_security/PSecAC.md, section 6.1 (154 passed, 0 failed). One
+#   function is one group. A group can cover only part of a requirement, and
+#   a group can serve several requirements: the check names that matter are
+#   in HLR_HSI.md, section 3.
+#
+# WHAT AN INSPECTION LINK CLAIMS
+#   That the declaration or comment at the anchor exists and says what the
+#   requirement says. Nothing was run. The body (fsac_sensor_ingest.c) was
+#   not read, so no inspection link says what the body does.
+#
+# THERE ARE NO PROOF LINKS
+#   The driver is C. Nothing in this area is proved.
+#
+# RULES USED WHEN WRITING THIS FILE
+#   L-1  A link is a claim of evidence, so it is written only where the
+#        evidence exists and its anchor has been seen.
+#   L-2  A test link names a test GROUP, never just the file.
+#
+# NOT LINKED ON PURPOSE
+#   HLR-HSI-0001  No link to the Ada side: the agreement of sizes, offsets and
+#                 constants with Fsac.Platform_Ports was not read (note 7).
+#   HLR-HSI-0003  No link to a comparison with the Ada Mul_Q (note 5).
+#   HLR-HSI-0011  The inspection link shows only that the mailbox is declared
+#                 "const volatile". It does NOT show that the body copies it
+#                 once. No test can show that (note 3).
+#   HLR-HSI-0006, 0008, 0010  All three share test_policies. The individual
+#                 checks (P1-xx, P3-xx, P5-xx) are in HLR_HSI.md, section 3.
+#   Implementation links   The body (.c) was not read; no anchor is known.
+# ===========================================================================
+
+
+HLR-HSI-0001 | inspection | software/hal_c/include/fsac_hsi_sensor.h#FSAC_STATIC_ASSERT(sizeof(fsac_sensor_raw_t) == 20U
+HLR-HSI-0001 | inspection | software/hal_c/include/fsac_hsi_sensor.h#FSAC_STATIC_ASSERT(sizeof(fsac_sensor_sample_t) == 12U
+HLR-HSI-0001 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_layout(void)
+HLR-HSI-0002 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_init(void)
+HLR-HSI-0003 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_scale(void)
+HLR-HSI-0004 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_crc(void)
+HLR-HSI-0004 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_read_torn_and_crc(void)
+HLR-HSI-0005 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_read_torn_and_crc(void)
+HLR-HSI-0005 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_read_hw_flags(void)
+HLR-HSI-0005 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_read_sequence(void)
+HLR-HSI-0005 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_read_range(void)
+HLR-HSI-0005 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_read_step(void)
+HLR-HSI-0005 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_order(void)
+HLR-HSI-0006 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_policies(void)
+HLR-HSI-0006 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_read_sequence(void)
+HLR-HSI-0007 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_read_step(void)
+HLR-HSI-0008 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_policies(void)
+HLR-HSI-0009 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_null_and_output(void)
+HLR-HSI-0010 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_policies(void)
+HLR-HSI-0011 | inspection | software/hal_c/include/fsac_hsi_sensor.h#const volatile fsac_sensor_raw_t * raw
+HLR-HSI-0012 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_init(void)
+HLR-HSI-0012 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_scale(void)
+HLR-HSI-0012 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_crc(void)
+HLR-HSI-0012 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_null_and_output(void)
+HLR-HSI-0013 | inspection | software/hal_c/include/fsac_hsi_sensor.h#FAIL CLOSED (ADR-007)
+HLR-HSI-0013 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_read_hw_flags(void)
