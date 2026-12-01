@@ -1,0 +1,66 @@
+# ===========================================================================
+# FSAC - Flight Stability Augmentation Computer
+# ===========================================================================
+# File        : traceability/links/brg.links
+# Module      : Trace links for the HLR-BRG requirements (platform bridge)
+# Language    : Link file read by traceability/trace_check.py
+# Requirements: HLR-BRG-0001 .. HLR-BRG-0006
+#               (docs/03_requirements/HLR/HLR_BRG.md, revision 1)
+#
+# PURPOSE
+#   Says where the evidence for each bridge requirement is. Each line is one
+#   claim: "this target is evidence of this requirement".
+#   trace_check.py verifies that every target file exists and that every
+#   anchor text is found in it. It does NOT run anything.
+#
+# WHAT A PROOF LINK CLAIMS
+#   That GNATprove proved the postcondition of the function named at the
+#   anchor, in the run recorded in docs/05_security/PSecAC.md, section 6.1
+#   (218 checks, all proved). It does not mean the requirement is the right
+#   one, and it does not rerun the prover. The postcondition has several
+#   clauses; which clause serves which requirement is in HLR_BRG.md,
+#   section 3.
+#
+# WHAT A TEST LINK CLAIMS
+#   That the procedure named at the anchor exists in test_bridge.adb and
+#   checks this requirement, and that it passed in the run recorded in
+#   PSecAC.md, section 6.1 (39 passed, 0 failed). One procedure is one group.
+#   A group can cover only part of a requirement; the check names that matter
+#   are in HLR_BRG.md, section 3.
+#
+# WHAT AN INSPECTION LINK CLAIMS
+#   That the declaration or comment at the anchor exists and says what the
+#   requirement says. Nothing was run.
+#
+# RULES USED WHEN WRITING THIS FILE
+#   L-1  A link is a claim of evidence, so it is written only where the
+#        evidence exists and its anchor has been seen.
+#   L-2  A test link names a test GROUP, never just the file.
+#
+# NOT LINKED ON PURPOSE
+#   HLR-BRG-0001  The C helper that exports fsac_test_* was not read, so the
+#                 mixed-language groups are linked but their independence is
+#                 not claimed (HLR_BRG.md, note 5).
+#   HLR-BRG-0002  Row 4 over row 5 has no test (finding F-BRG-1).
+#   Implementation links   The body (.adb) was not read; no anchor is known.
+# ===========================================================================
+
+
+HLR-BRG-0001 | inspection | software/platform_bridge/fsac-platform_ports.ads#for Sensor_Sample'Size use 96;
+HLR-BRG-0001 | inspection | software/platform_bridge/fsac-platform_ports.ads#Status_Err_Step   : constant C_Status := 9;
+HLR-BRG-0001 | test | software/platform_bridge/tests/test_bridge.adb#procedure Test_Layout is
+HLR-BRG-0001 | test | software/platform_bridge/tests/test_bridge.adb#procedure Test_Exchange is
+HLR-BRG-0002 | inspection | software/platform_bridge/fsac-platform_ports.ads#DECISION TABLE (Classify, first match wins)
+HLR-BRG-0002 | test | software/platform_bridge/tests/test_bridge.adb#procedure Test_Classify is
+HLR-BRG-0003 | proof | software/platform_bridge/fsac-platform_ports.ads#function To_Rate_Reading
+HLR-BRG-0003 | test | software/platform_bridge/tests/test_bridge.adb#procedure Test_Classify is
+HLR-BRG-0003 | test | software/platform_bridge/tests/test_bridge.adb#procedure Test_End_To_End is
+HLR-BRG-0004 | proof | software/platform_bridge/fsac-platform_ports.ads#function To_Rate_Reading
+HLR-BRG-0004 | test | software/platform_bridge/tests/test_bridge.adb#procedure Test_Classify is
+HLR-BRG-0004 | test | software/platform_bridge/tests/test_bridge.adb#procedure Test_End_To_End is
+HLR-BRG-0005 | proof | software/platform_bridge/fsac-platform_ports.ads#function To_Rate_Reading
+HLR-BRG-0005 | test | software/platform_bridge/tests/test_bridge.adb#procedure Test_Classify is
+HLR-BRG-0005 | test | software/platform_bridge/tests/test_bridge.adb#procedure Test_End_To_End is
+HLR-BRG-0006 | inspection | software/platform_bridge/fsac-platform_ports.ads#TWO DEFENCES, NOT ONE
+HLR-BRG-0006 | test | software/platform_bridge/tests/test_bridge.adb#procedure Test_Classify is
+HLR-BRG-0006 | test | software/platform_bridge/tests/test_bridge.adb#procedure Test_End_To_End is
