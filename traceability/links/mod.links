@@ -1,0 +1,112 @@
+# ===========================================================================
+# FSAC - Flight Stability Augmentation Computer
+# ===========================================================================
+# File        : traceability/links/mod.links
+# Module      : Trace links for the HLR-MOD requirements (mode logic)
+# Language    : Link file read by traceability/trace_check.py
+# Requirements: HLR-MOD-0001 .. HLR-MOD-0016
+#               (docs/03_requirements/HLR/HLR_MOD.md, revision 1)
+#
+# PURPOSE
+#   Says where the evidence for each mode-logic requirement is. Each line is
+#   one claim: "this target is evidence of this requirement".
+#   trace_check.py verifies that every target file exists and that every
+#   anchor text is found in it. It does NOT run anything.
+#
+# WHAT A PROOF LINK CLAIMS
+#   That the contract written at the anchor is the one GNATprove is asked to
+#   prove. It does NOT claim that fsac-modes is inside the 218 checks recorded
+#   in PSecAC.md, section 6.1: that is not confirmed (HLR_MOD.md, note 2).
+#   Until the GNATprove summary shows fsac-modes, read every proof link below
+#   as "contract written", not "proved".
+#
+# WHAT A TEST LINK CLAIMS
+#   That the check named at the anchor exists in test_signal_mgmt.adb and that
+#   the file passed in the run recorded in PSecAC.md, section 6.1 (201 passed,
+#   0 failed). The MD and IT bodies were read for this file, so the checks do
+#   what their names say; the limits are in HLR_MOD.md, section 4.
+#   MD-10 needs -gnata (it waits for Assertion_Error). Since the file
+#   passed, the run was built with assertions on.
+#
+# WHAT AN IMPLEMENTATION LINK CLAIMS
+#   That the code at the anchor in fsac-modes.adb implements the requirement.
+#   The body was read from a paste; the saved file was not compared with it.
+#
+# WHAT AN INSPECTION LINK CLAIMS
+#   That the declaration at the anchor exists and says what the requirement
+#   says. Nothing was run. Compile-time pragmas are linked as inspection.
+#
+# RULES USED WHEN WRITING THIS FILE
+#   L-1  A link is a claim of evidence, so it is written only where the
+#        evidence exists and its anchor has been seen.
+#   L-2  A test link names a check, never just the file.
+#
+# NOT LINKED ON PURPOSE
+#   HLR-MOD-0007  No proof link: Demand has no contract (F-MOD-1).
+#   HLR-MOD-0012  "Ground only" is not enforced; only the reset is linked.
+#   HLR-MOD-0015  No proof link for validity: it rests on the result type's
+#                 predicate, not on a postcondition clause (F-MOD-5).
+#   MD-07 (Count_Failed)  No requirement covers it (HLR_MOD.md, section 5).
+#   MD-08b, MD-08c        No requirement covers them (HLR_MOD.md, section 5).
+#   IT-04c                The hold belongs to the damper, not to HLR-MOD.
+# ===========================================================================
+
+
+HLR-MOD-0001 | inspection | software/core_spark/src/modes/fsac-modes.ads#type Mode is (Normal, Degraded_1, Degraded_2, Direct, Fail_Passive);
+HLR-MOD-0002 | inspection | software/core_spark/src/modes/fsac-modes.ads#function Demand
+HLR-MOD-0003 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-01h no LRU: Fail_Passive
+HLR-MOD-0003 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-02e lost 11: Normal
+HLR-MOD-0003 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-02f lost 12: Fail_Passive
+HLR-MOD-0004 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-01f two sensors failed: Direct
+HLR-MOD-0004 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-01g one LRU: Direct
+HLR-MOD-0004 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-01i three sensors failed: Direct
+HLR-MOD-0005 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-01e sensor and actuator: Degraded_2
+HLR-MOD-0005 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-02a unresolved 3: Normal
+HLR-MOD-0005 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-02b unresolved 4: Degraded_2
+HLR-MOD-0005 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-02c saturated 9: Normal
+HLR-MOD-0005 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-02d saturated 10: Degraded_2
+HLR-MOD-0006 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-01b one sensor failed: Degraded_1
+HLR-MOD-0006 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-01c two LRUs: Degraded_1
+HLR-MOD-0006 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-01d actuator path degraded: Degraded_1
+HLR-MOD-0007 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-01a healthy: Normal
+HLR-MOD-0007 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-01i three sensors failed: Direct
+HLR-MOD-0007 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-02g the worst row wins
+HLR-MOD-0008 | proof | software/core_spark/src/modes/fsac-modes.ads#D1: the mode never improves
+HLR-MOD-0008 | impl | software/core_spark/src/modes/fsac-modes.adb#State.Current := Mode'Max (State.Current, Wanted);
+HLR-MOD-0008 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-03b a healthy frame does not undo it
+HLR-MOD-0008 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-03d a milder demand does not improve it
+HLR-MOD-0008 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-12a the mode never improves over
+HLR-MOD-0009 | proof | software/core_spark/src/modes/fsac-modes.ads#D2: it is exactly the larger of the old mode and the demand
+HLR-MOD-0009 | impl | software/core_spark/src/modes/fsac-modes.adb#Wanted : constant Mode := Demand (Unresolved, Saturated, Lost, I);
+HLR-MOD-0009 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-03d a milder demand does not improve it
+HLR-MOD-0009 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-12c the latch is exactly max (old, demand)
+HLR-MOD-0010 | proof | software/core_spark/src/modes/fsac-modes.ads#D3: the counters
+HLR-MOD-0010 | inspection | software/core_spark/src/modes/fsac-modes.ads#function Next_Run
+HLR-MOD-0010 | impl | software/core_spark/src/modes/fsac-modes.adb#Unresolved : constant Frame_Run :=
+HLR-MOD-0010 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-04a three unresolved frames: counter 3, still Normal
+HLR-MOD-0010 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-04b the counter resets
+HLR-MOD-0010 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-04e tenth saturated frame: Degraded_2
+HLR-MOD-0010 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-05d the counter saturates at 24
+HLR-MOD-0010 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-12b counters stay within 24
+HLR-MOD-0011 | proof | software/core_spark/src/modes/fsac-modes.ads#D4: a long loss of every sensor ends in Fail_Passive
+HLR-MOD-0011 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-05a eleven lost frames: not yet
+HLR-MOD-0011 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-05b twelfth lost frame: Fail_Passive
+HLR-MOD-0011 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-05c Fail_Passive is not undone
+HLR-MOD-0011 | test | software/core_spark/tests/test_signal_mgmt.adb#IT-04a Fail_Passive is reached on the 12th lost frame (frame 21)
+HLR-MOD-0011 | test | software/core_spark/tests/test_signal_mgmt.adb#IT-04b final mode is Fail_Passive
+HLR-MOD-0012 | proof | software/core_spark/src/modes/fsac-modes.ads#procedure Reset (State : out Mode_State)
+HLR-MOD-0012 | impl | software/core_spark/src/modes/fsac-modes.adb#State := Initial_State;
+HLR-MOD-0012 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-06 Reset returns to the initial state
+HLR-MOD-0013 | inspection | software/core_spark/src/modes/fsac-modes.ads#Lost_Limit must leave half of the breakup time as margin
+HLR-MOD-0013 | inspection | software/core_spark/src/modes/fsac-modes.ads#The soft triggers must act no later than the Fail_Passive trigger
+HLR-MOD-0014 | inspection | software/core_spark/src/modes/fsac-modes.ads#function Profile_Of
+HLR-MOD-0014 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-08 profiles never increase authority
+HLR-MOD-0015 | proof | software/core_spark/src/modes/fsac-modes.ads#Scaled_Params'Result.Kq <= Base.Kq
+HLR-MOD-0015 | impl | software/core_spark/src/modes/fsac-modes.adb#Q16'Min (Base.Integrator_Limit, Out_Limit);
+HLR-MOD-0015 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-09a Normal profile is the identity
+HLR-MOD-0015 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-09b Degraded_2 scales by 0.70
+HLR-MOD-0015 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-09c the integrator never asks for more than the output
+HLR-MOD-0015 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-09d Direct scales by 0.50
+HLR-MOD-0015 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-09e the floors keep a tiny set valid
+HLR-MOD-0016 | proof | software/core_spark/src/modes/fsac-modes.ads#PRECONDITION: the profile must be Active
+HLR-MOD-0016 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-10 Scaled_Params refuses the Fail_Passive profile
