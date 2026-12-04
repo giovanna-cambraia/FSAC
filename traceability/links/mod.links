@@ -97,8 +97,8 @@ HLR-MOD-0011 | test | software/core_spark/tests/test_signal_mgmt.adb#IT-04b fina
 HLR-MOD-0012 | proof | software/core_spark/src/modes/fsac-modes.ads#procedure Reset (State : out Mode_State)
 HLR-MOD-0012 | impl | software/core_spark/src/modes/fsac-modes.adb#State := Initial_State;
 HLR-MOD-0012 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-06 Reset returns to the initial state
-HLR-MOD-0013 | inspection | software/core_spark/src/modes/fsac-modes.ads#Lost_Limit must leave half of the breakup time as margin
-HLR-MOD-0013 | inspection | software/core_spark/src/modes/fsac-modes.ads#The soft triggers must act no later than the Fail_Passive trigger
+HLR-MOD-0013 | analysis | software/core_spark/src/modes/fsac-modes.ads#Lost_Limit must leave half of the breakup time as margin
+HLR-MOD-0013 | analysis | software/core_spark/src/modes/fsac-modes.ads#The soft triggers must act no later than the Fail_Passive trigger
 HLR-MOD-0014 | inspection | software/core_spark/src/modes/fsac-modes.ads#function Profile_Of
 HLR-MOD-0014 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-08 profiles never increase authority
 HLR-MOD-0015 | proof | software/core_spark/src/modes/fsac-modes.ads#Scaled_Params'Result.Kq <= Base.Kq

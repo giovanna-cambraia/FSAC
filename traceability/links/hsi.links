@@ -73,3 +73,8 @@ HLR-HSI-0012 | test | software/hal_c/tests/test_sensor_ingest.c#static void test
 HLR-HSI-0012 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_null_and_output(void)
 HLR-HSI-0013 | inspection | software/hal_c/include/fsac_hsi_sensor.h#FAIL CLOSED (ADR-007)
 HLR-HSI-0013 | test | software/hal_c/tests/test_sensor_ingest.c#static void test_read_hw_flags(void)
+HLR-HSI-0001 | test | software/platform_bridge/tests/test_bridge.adb#B-01c C sizeof is 12
+HLR-HSI-0001 | test | software/platform_bridge/tests/test_bridge.adb#B-01j expected offsets 0 4 8 9 10
+HLR-HSI-0009 | test | software/platform_bridge/tests/test_bridge.adb#B-04b hardware flag: driver rejects
+HLR-HSI-0013 | test | software/platform_bridge/tests/test_bridge.adb#B-04b hardware flag: driver rejects
+HLR-HSI-0013 | test | software/platform_bridge/tests/test_bridge.adb#B-04f unknown flag bit is a fault end to end (ADR-007)

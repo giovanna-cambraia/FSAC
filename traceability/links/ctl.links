@@ -4,7 +4,7 @@
 # File        : traceability/links/ctl.links
 # Module      : Trace links for the HLR-CTL requirements (damper block)
 # Language    : Link file read by traceability/trace_check.py
-# Requirements: HLR-CTL-0020 .. HLR-CTL-0034 (docs/03_requirements/HLR_CTL.md)
+# Requirements: HLR-CTL-0020 .. HLR-CTL-0034 (docs/03_requirements/HLR/HLR_CTL.md)
 #
 # PURPOSE
 #   Says where the evidence for each damper requirement is. Each line is one

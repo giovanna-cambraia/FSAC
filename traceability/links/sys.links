@@ -42,13 +42,13 @@
 
 HLR-SYS-0001 | inspection | software/core_spark/src/fsac.ads#with Pure, SPARK_Mode => On
 HLR-SYS-0001 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Elaboration_Code);
-HLR-SYS-0002 | inspection | software/core_spark/src/fsac.ads#Frame_Rate_Hz and Frame_Period_Us are inconsistent
-HLR-SYS-0002 | inspection | software/core_spark/src/fsac.ads#Major frame must be a whole number of minor frames
-HLR-SYS-0002 | inspection | software/core_spark/src/fsac.ads#WCET budget exceeds the minor-frame period
-HLR-SYS-0002 | inspection | software/core_spark/src/fsac.ads#Jitter allowance exceeds 1 percent of the frame period
-HLR-SYS-0003 | inspection | software/core_spark/src/fsac.ads#Structural_Breakup_Limit_Ms : constant := 120;
-HLR-SYS-0003 | inspection | software/core_spark/src/fsac.ads#Max_Uncorrected_Frames : constant :=
-HLR-SYS-0003 | inspection | software/core_spark/src/fsac.ads#Breakup limit shorter than one frame
+HLR-SYS-0002 | analysis | software/core_spark/src/fsac.ads#Frame_Rate_Hz and Frame_Period_Us are inconsistent
+HLR-SYS-0002 | analysis | software/core_spark/src/fsac.ads#Major frame must be a whole number of minor frames
+HLR-SYS-0002 | analysis | software/core_spark/src/fsac.ads#WCET budget exceeds the minor-frame period
+HLR-SYS-0002 | analysis | software/core_spark/src/fsac.ads#Jitter allowance exceeds 1 percent of the frame period
+HLR-SYS-0003 | analysis | software/core_spark/src/fsac.ads#Structural_Breakup_Limit_Ms : constant := 120;
+HLR-SYS-0003 | analysis | software/core_spark/src/fsac.ads#Max_Uncorrected_Frames : constant :=
+HLR-SYS-0003 | analysis | software/core_spark/src/fsac.ads#Breakup limit shorter than one frame
 HLR-SYS-0004 | inspection | software/core_spark/src/fsac.ads#Num_Lrus : constant := 3;
 HLR-SYS-0004 | inspection | software/core_spark/src/fsac.ads#Sensors_Per_Measurement : constant := 3;
 SYS-TIM-0001 | inspection | software/core_spark/src/fsac.ads#Frame_Period_Us : constant := 5_000;
@@ -58,8 +58,8 @@ SYS-TIM-0002 | inspection | software/core_spark/src/fsac.ads#Inner_Loop_WCET_Bud
 SYS-TIM-0002 | inspection | software/core_spark/src/fsac.ads#WCET budget exceeds the minor-frame period
 SYS-TIM-0003 | inspection | software/core_spark/src/fsac.ads#maximum allowed variation of the frame start instant
 SYS-TIM-0003 | inspection | software/core_spark/src/fsac.ads#Jitter allowance exceeds 1 percent of the frame period
-SYS-SAF-0001 | inspection | software/core_spark/src/fsac.ads#Structural_Breakup_Limit_Ms : constant := 120;
-SYS-SAF-0001 | inspection | software/core_spark/src/fsac.ads#Max_Uncorrected_Frames : constant :=
+SYS-SAF-0001 | analysis | software/core_spark/src/fsac.ads#Structural_Breakup_Limit_Ms : constant := 120;
+SYS-SAF-0001 | analysis | software/core_spark/src/fsac.ads#Max_Uncorrected_Frames : constant :=
 HLR-SUB-0001 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Allocators);
 HLR-SUB-0001 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Implicit_Heap_Allocations);
 HLR-SUB-0001 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Secondary_Stack);
