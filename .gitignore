@@ -22,3 +22,6 @@ test_gw_1553_cov*
 test_gw_1553.exe
 test_secure_boot.exe
 test_sensor_ingest.exe
+
+# Ignore documentation files
+FSAC.md

@@ -1,0 +1,92 @@
+# ===========================================================================
+# FSAC - Flight Stability Augmentation Computer
+# ===========================================================================
+# File        : traceability/links/sys.links
+# Module      : Trace links for HLR-SYS, HLR-SUB, SYS-TIM and SYS-SAF
+# Language    : Link file read by traceability/trace_check.py
+# Requirements: HLR-SYS-0001 .. 0004, HLR-SUB-0001 .. 0008,
+#               SYS-TIM-0001 .. 0003, SYS-SAF-0001
+#               (docs/03_requirements/HLR/HLR_SYS.md, revision 1)
+#
+# PURPOSE
+#   Says where the evidence for each root-package and language-subset
+#   requirement is. Each line is one claim: "this target is evidence of this
+#   requirement". trace_check.py verifies that every target file exists and
+#   that every anchor text is found in it. It does NOT run anything.
+#
+# WHAT AN INSPECTION LINK CLAIMS
+#   That the declaration or pragma at the anchor exists and says what the
+#   requirement says. Nothing was run. Compile-time pragmas are linked as
+#   inspection, because "analysis" is not a link kind.
+#
+# WHAT IS NOT CLAIMED
+#   A restriction in fsac.adc is evidence only for units compiled with that
+#   file. The build file now points at fsac.adc (the last line for each
+#   HLR-SUB ID), but no build log shows the file was in force for any
+#   particular run (HLR_SYS.md, F-SUB-2).
+#
+# RULES USED WHEN WRITING THIS FILE
+#   L-1  A link is a claim of evidence, so it is written only where the
+#        evidence exists and its anchor has been seen.
+#   L-2  A test link names a check, never just the file.
+#
+# NOT LINKED ON PURPOSE
+#   SYS-TIM-0001 .. 0003  No test, measurement, schedule or WCET analysis
+#                         exists. Only the constants are linked.
+#   HLR-SUB-0008          Only the restriction pragmas are linked; the
+#                         target last-chance handler is not written.
+#   Test links             None: no test checks a constant of Fsac.
+#   Implementation links   Fsac has no body.
+# ===========================================================================
+
+
+HLR-SYS-0001 | inspection | software/core_spark/src/fsac.ads#with Pure, SPARK_Mode => On
+HLR-SYS-0001 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Elaboration_Code);
+HLR-SYS-0002 | inspection | software/core_spark/src/fsac.ads#Frame_Rate_Hz and Frame_Period_Us are inconsistent
+HLR-SYS-0002 | inspection | software/core_spark/src/fsac.ads#Major frame must be a whole number of minor frames
+HLR-SYS-0002 | inspection | software/core_spark/src/fsac.ads#WCET budget exceeds the minor-frame period
+HLR-SYS-0002 | inspection | software/core_spark/src/fsac.ads#Jitter allowance exceeds 1 percent of the frame period
+HLR-SYS-0003 | inspection | software/core_spark/src/fsac.ads#Structural_Breakup_Limit_Ms : constant := 120;
+HLR-SYS-0003 | inspection | software/core_spark/src/fsac.ads#Max_Uncorrected_Frames : constant :=
+HLR-SYS-0003 | inspection | software/core_spark/src/fsac.ads#Breakup limit shorter than one frame
+HLR-SYS-0004 | inspection | software/core_spark/src/fsac.ads#Num_Lrus : constant := 3;
+HLR-SYS-0004 | inspection | software/core_spark/src/fsac.ads#Sensors_Per_Measurement : constant := 3;
+SYS-TIM-0001 | inspection | software/core_spark/src/fsac.ads#Frame_Period_Us : constant := 5_000;
+SYS-TIM-0001 | inspection | software/core_spark/src/fsac.ads#inner-loop execution rate; one minor frame per iteration
+SYS-TIM-0001 | inspection | software/core_spark/src/fsac.ads#Frame_Rate_Hz and Frame_Period_Us are inconsistent
+SYS-TIM-0002 | inspection | software/core_spark/src/fsac.ads#Inner_Loop_WCET_Budget_Us : constant := 1_800;
+SYS-TIM-0002 | inspection | software/core_spark/src/fsac.ads#WCET budget exceeds the minor-frame period
+SYS-TIM-0003 | inspection | software/core_spark/src/fsac.ads#maximum allowed variation of the frame start instant
+SYS-TIM-0003 | inspection | software/core_spark/src/fsac.ads#Jitter allowance exceeds 1 percent of the frame period
+SYS-SAF-0001 | inspection | software/core_spark/src/fsac.ads#Structural_Breakup_Limit_Ms : constant := 120;
+SYS-SAF-0001 | inspection | software/core_spark/src/fsac.ads#Max_Uncorrected_Frames : constant :=
+HLR-SUB-0001 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Allocators);
+HLR-SUB-0001 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Implicit_Heap_Allocations);
+HLR-SUB-0001 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Secondary_Stack);
+HLR-SUB-0001 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Unchecked_Deallocation);
+HLR-SUB-0001 | inspection | software/core_spark/fsac_core.gpr#for Global_Configuration_Pragmas use "fsac.adc";
+HLR-SUB-0002 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Recursion);
+HLR-SUB-0002 | inspection | software/core_spark/fsac_core.gpr#for Global_Configuration_Pragmas use "fsac.adc";
+HLR-SUB-0003 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Tasking);
+HLR-SUB-0003 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Local_Protected_Objects);
+HLR-SUB-0003 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Abort_Statements);
+HLR-SUB-0003 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Asynchronous_Control);
+HLR-SUB-0003 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Delay);
+HLR-SUB-0003 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Select_Statements);
+HLR-SUB-0003 | inspection | software/core_spark/fsac_core.gpr#for Global_Configuration_Pragmas use "fsac.adc";
+HLR-SUB-0004 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Finalization);
+HLR-SUB-0004 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Dispatch);
+HLR-SUB-0004 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Access_Subprograms);
+HLR-SUB-0004 | inspection | software/core_spark/fsac_core.gpr#for Global_Configuration_Pragmas use "fsac.adc";
+HLR-SUB-0005 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Floating_Point);
+HLR-SUB-0005 | inspection | software/core_spark/fsac_core.gpr#for Global_Configuration_Pragmas use "fsac.adc";
+HLR-SUB-0006 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Streams);
+HLR-SUB-0006 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_IO);
+HLR-SUB-0006 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Wide_Characters);
+HLR-SUB-0006 | inspection | software/core_spark/fsac.adc#pragma Discard_Names;
+HLR-SUB-0006 | inspection | software/core_spark/fsac_core.gpr#for Global_Configuration_Pragmas use "fsac.adc";
+HLR-SUB-0007 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Elaboration_Code);
+HLR-SUB-0007 | inspection | software/core_spark/fsac_core.gpr#for Global_Configuration_Pragmas use "fsac.adc";
+HLR-SUB-0008 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Exception_Handlers);
+HLR-SUB-0008 | inspection | software/core_spark/fsac.adc#pragma Restrictions (No_Exception_Propagation);
+HLR-SUB-0008 | inspection | software/core_spark/fsac_core.gpr#for Global_Configuration_Pragmas use "fsac.adc";
