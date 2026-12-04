@@ -2,11 +2,11 @@
 
 | Item | Value |
 | :--- | :--- |
-| File | `docs/03_requirements/HLR_CTL.md` |
+| File | `docs/03_requirements/HLR/HLR_CTL.md` |
 | Area | CTL: the control laws of the SPARK core |
 | Blocks written | `0001 .. 0003` (`fsac-control.ads`, the parent), `0004 .. 0012` (`fsac-control-params.ads`), `0013 .. 0019` (`fsac-control-gain_schedule.ads`), `0020 .. 0034` (`fsac-control-pitch_rate_damper.ads`). That is the whole `HLR-CTL-0001 .. 0034` range |
-| Sources read | The four specifications (header, types and contracts) and `software/core_spark/tests/test_core.adb` |
-| Sources not read | The bodies (`.adb`), `fsac-types.ads`, `fsac.ads`, and `test_signal_mgmt.adb` |
+| Sources read | The four specifications (header, types and contracts), `software/core_spark/tests/test_core.adb`, `fsac-types.ads`, `fsac-modes.ads` and `fsac-modes.adb`, and the integration campaign (`Campaign`, `Test_Integration`) of `test_signal_mgmt.adb` |
+| Sources not read | The bodies (`.adb`) of the four control units, the other groups of `test_signal_mgmt.adb`, `fsac-fixed_math` |
 | Status | **Derived from the as-built specifications and tests, not written before them.** The statements describe what the code does and what was proved and tested. That is useful, but it is not independent of the code (section 1). |
 
 ## 1. How these statements were made
@@ -16,7 +16,7 @@ Each specification cites its range as one block ("placeholder IDs"). The code ti
 Four consequences a reviewer should know:
 
 1. **The statements follow the contracts and the tests, so neither is an independent check of its statement.** A proof shows the code keeps its contract. A test shows the code gives the expected number. Whether the statement is the right requirement for the aircraft is a review question, and it has not been reviewed.
-2. **The bodies were not read.** Nothing here says what a body does beyond what its specification and tests show.
+2. **The control bodies were not read.** Nothing here says what a body does beyond what its specification and tests show.
 3. **The test values were derived by hand** (note 6), so they are not independent evidence of the law.
 4. **Statement numbering is final once saved** (rule I-1 of the requirements index). Changing the meaning of an ID later means withdrawing it and adding a new one.
 
@@ -33,7 +33,7 @@ Inside the damper block: the law in order is 0020, the integral term 0021, anti-
 
 ## 3. Statements
 
-Method vocabulary is that of the requirements index (rule I-4). The test group names (`D-01`, `G-03` and so on) are the labels in `test_core.adb`. States:
+Method vocabulary is that of the requirements index (rule I-4). The test group names (`D-01`, `G-03` and so on) are the labels in `test_core.adb`; the `IT-` names are in `test_signal_mgmt.adb`. States:
 
 - **verified**: the evidence is a proof or a test that passed on the owner's machine (GNATprove: 218 checks proved; `test_core`: 127 passed, 0 failed), within the limits of the notes.
 - **partly verified**: the evidence covers only part of the statement. The note says which part.
@@ -54,7 +54,7 @@ The validity of a parameter set is a `Dynamic_Predicate`. The header says it is 
 
 | ID | Statement | Method | Evidence | State |
 | :--- | :--- | :-: | :--- | :-: |
-| `HLR-CTL-0004` | A damper parameter set shall have a positive proportional gain Kq. | Analysis, Review | First clause of the predicate of `Pitch_Rate_Params`. The header also lists Ki_Dt >= 0; the predicate does not check it (finding F-4). | partly verified (note 10) |
+| `HLR-CTL-0004` | A damper parameter set shall have a positive proportional gain Kq. | Analysis, Review | First clause of the predicate of `Pitch_Rate_Params`. The header also lists Ki_Dt >= 0; the predicate does not check it, and it holds because the subtype `Gain` is `0 .. 16.0` (note 12). | partly verified (note 10) |
 | `HLR-CTL-0005` | The integrator limit of a damper parameter set shall not exceed Max_Integrator_Authority, 0.30 of full travel (19_660 raw, rounded down). | Analysis, Review | Predicate clause and the constant `Max_Integrator_Authority`. This is the ID that the code cites by number. | partly verified (note 10) |
 | `HLR-CTL-0006` | A damper parameter set shall have a positive output limit Out_Limit. | Analysis, Review | Predicate clause. | partly verified (note 10) |
 | `HLR-CTL-0007` | A damper parameter set shall have a positive rate limit Rate_Limit. | Analysis, Review | Predicate clause. | partly verified (note 10) |
@@ -80,21 +80,21 @@ The validity of a parameter set is a `Dynamic_Predicate`. The header says it is 
 
 | ID | Statement | Method | Evidence | State |
 | :--- | :--- | :-: | :--- | :-: |
-| `HLR-CTL-0020` | The damper shall evaluate the control law, on every frame with valid input, in this order: rate error, proportional term, integral term, position limit, surface-rate limit. | Test, Review | Group D-01 (step response: proportional term 13_108, integral step 65, command per frame) and group D-04 (mirror input). **No contract clause states the formula** (note 3). | verified (notes 1, 3, 6) |
+| `HLR-CTL-0020` | The damper shall evaluate the control law, on every frame with valid input, in this order: rate error, proportional term, integral term, position limit, surface-rate limit. | Test, Review | Group D-01 (step response: proportional term 13_108, integral step 65, command per frame) and group D-04 (mirror input). **No contract clause states the formula** (note 3). The integration campaign `IT-02` and `IT-03` run the damper in a loop, but compare traces; they do not check the formula. | verified (notes 1, 3, 6) |
 | `HLR-CTL-0021` | On a frame with valid input, the damper shall add the product of Ki_Dt and the rate error to the integrator. | Test | Group D-01 (check "integrator after frame 5": 325, five steps of 65) and group D-03 (130 after two frames). Not stated by any contract clause. | verified (notes 1, 3, 6) |
 | `HLR-CTL-0022` | The damper shall not update the integrator when the output is saturated and the rate error pushes further into the saturation. | Test, Review | Group D-02 (an error of 1.0 rad/s drives the demand far above the limit, and the integrator stays at zero in every frame). **Positive saturation only**: the negative side is not tested (note 7). Not stated by any contract clause. | partly verified (notes 1, 3, 6, 7) |
-| `HLR-CTL-0023` | The damper shall limit the magnitude of the command to Out_Limit on every frame. | Proof, Test | `Step` postcondition, clause C1. Group D-02 (the command reaches 32_768 and stays there). | verified (notes 1, 2) |
-| `HLR-CTL-0024` | The damper shall limit the change of the command from one frame to the next to Rate_Limit. | Proof, Test | `Step` postcondition, clause C2. Groups D-01 and D-02 (steps of 3_277 per frame). | verified (notes 1, 2) |
+| `HLR-CTL-0023` | The damper shall limit the magnitude of the command to Out_Limit on every frame. | Proof, Test | `Step` postcondition, clause C1. Group D-02 (the command reaches 32_768 and stays there). Also `IT-02d` (40 frames of the integration campaign stay within 32_768). | verified (notes 1, 2, 11) |
+| `HLR-CTL-0024` | The damper shall limit the change of the command from one frame to the next to Rate_Limit. | Proof, Test | `Step` postcondition, clause C2. Groups D-01 and D-02 (steps of 3_277 per frame). Also `IT-02e` (no step above 3_277 in the campaign). | verified (notes 1, 2, 11) |
 | `HLR-CTL-0025` | The damper shall keep the magnitude of the integrator within Integrator_Limit after every frame. | Proof | `Step` postcondition, clause C3. **No test drives the integrator to its limit** (note 8). | verified (notes 1, 2, 8) |
-| `HLR-CTL-0026` | On a frame with invalid input, the damper shall repeat the previous command and leave the integrator unchanged. | Proof, Test | `Step` postcondition, clause C4. Group D-03 (checks D-03c, D-03d). | verified (notes 1, 2) |
+| `HLR-CTL-0026` | On a frame with invalid input, the damper shall repeat the previous command and leave the integrator unchanged. | Proof, Test | `Step` postcondition, clause C4. Group D-03 (checks D-03c, D-03d). Also `IT-04c`, for the frames before the mode logic stops the law (note 11). | verified (notes 1, 2, 11) |
 | `HLR-CTL-0027` | The damper shall report Input_Invalid on every frame with invalid input, and on no frame with valid input. | Proof, Test | `Step` postcondition, clause C4. Group D-03 (checks D-03e, D-03j). | verified (notes 1, 2) |
 | `HLR-CTL-0028` | The damper shall count consecutive frames with invalid input: zero after a frame with valid input, one more after each frame with invalid input, never above Hold_Count'Last. | Proof, Test | `Step` postcondition, clause C5. Group D-03 (checks D-03f, D-03g, D-03i). | verified (notes 1, 2, 5) |
 | `HLR-CTL-0029` | The damper shall report Saturated only when the magnitude of the command equals Out_Limit. | Proof, Test | `Step` postcondition, clause C6. Group D-02 (Saturated at frame 10 and after). | verified (notes 1, 2) |
 | `HLR-CTL-0030` | The damper shall report Rate_Limited when the surface-rate limiter changed the command. | Test | Groups D-01 (frames 1 to 4 Rate_Limited, frame 5 Nominal) and D-02 (frames 1 to 9 Rate_Limited). **Not in the postcondition**, which states only the Saturated half (note 4). | verified (notes 1, 4, 6) |
 | `HLR-CTL-0031` | If the damper state is consistent with the parameters before a frame, the damper shall leave it consistent after the frame. | Proof, Test | `Step` postcondition, clause C7. Group D-01 (consistency checked every frame) and D-05d. | verified (notes 1, 2) |
 | `HLR-CTL-0032` | The damper shall compute its outputs from its arguments only, and shall read and write no package variable. | Proof | `Global => null` and `Depends` on `Step`. GNATprove: data dependencies and flow dependencies proved. | verified (note 1) |
-| `HLR-CTL-0033` | The parameter set for a frame shall take Kq as the larger of the scheduled Kq and Min_Proportional_Gain, and every other gain and limit unchanged from the schedule and the limit set. | Proof, Test | `Make_Params` postcondition. GNATprove: postcondition proved. Group D-05 (checks D-05e, D-05f, D-05g). Min_Proportional_Gain (0.10) is a **placeholder**. | verified (notes 1, 6) |
-| `HLR-CTL-0034` | When the parameter set changes, the damper shall bring the integrator and the previous command inside the new limits, and shall leave the hold counter unchanged. | Proof, Test | `Rebase` postcondition. GNATprove: postcondition proved. Group D-05 (checks D-05a to D-05d). | verified (notes 1, 2) |
+| `HLR-CTL-0033` | The parameter set for a frame shall take Kq as the larger of the scheduled Kq and Min_Proportional_Gain, and every other gain and limit unchanged from the schedule and the limit set. | Proof, Test | `Make_Params` postcondition. GNATprove: postcondition proved. Group D-05 (checks D-05e, D-05f, D-05g). Min_Proportional_Gain (0.10) is a **placeholder**. See also F-9. | verified (notes 1, 6) |
+| `HLR-CTL-0034` | When the parameter set changes, the damper shall bring the integrator and the previous command inside the new limits, and shall leave the hold counter unchanged. | Proof, Test | `Rebase` postcondition. GNATprove: postcondition proved. Group D-05 (checks D-05a to D-05d). The integration campaign calls `Rebase` on every active frame with the mode's parameters (note 11). | verified (notes 1, 2, 11) |
 
 ## 4. Notes
 
@@ -112,11 +112,15 @@ The validity of a parameter set is a `Dynamic_Predicate`. The header says it is 
 
 **Note 7: anti-windup is tested on one side.** Group D-02 drives a positive error into positive saturation. The mirror input of group D-04 is the small step-response input, which never saturates. The negative side of anti-windup has no test.
 
-**Note 8: the integrator clamp is never reached by a test.** In `test_core.adb` the integrator peaks at 325 (D-01) against a limit of 6_554. Statement 0025 rests on proof alone.
+**Note 8: the integrator clamp is never reached by a test.** In `test_core.adb` the integrator peaks at 325 (D-01) against a limit of 6_554. Statement 0025 rests on proof alone. The integration campaign does not change this: its command is 3000 against a measurement near 1000, so the integrator grows slowly in 40 frames. (That last point is my estimate from the values; the campaign does not print the integrator.)
 
 **Note 9: there is one control law.** Statements 0001 to 0003 say "every control law". The roll and yaw dampers and the outer loops do not exist, so each is evidenced by one instance.
 
 **Note 10: valid sets are tested, invalid sets are not.** Every parameter set and schedule in the tests satisfies the predicates, because the tests pass under `-gnata`. No test builds a set or a schedule that violates one and checks that it is rejected.
+
+**Note 11: what the integration campaign adds, and what it does not.** `Campaign` in `test_signal_mgmt.adb` runs Voter, Modes and damper for 40 frames. It uses a fixed base set (`Kq` 131_072) passed through `Modes.Scaled_Params`, then `Rebase`, then `Step`. It does **not** call `Schedule_Gain` or `Make_Params`, so the chain from gain schedule to damper is not exercised end to end. In `IT-04c`, the command is held from frame 10 to 40. For frames 10 to 20 the hold is the damper's (invalid input, statement 0026). From frame 21 (Fail_Passive) the harness itself returns `DS.Last_Cmd` and does not call the damper, so those frames are evidence about the harness, not about statement 0026.
+
+**Note 12: Ki_Dt >= 0.** The header of `fsac-control-params.ads` lists `Ki_Dt >= 0` as part of the predicate. The `Dynamic_Predicate` does not check it. It holds because `Ki_Dt` has the type `Gain`, a subtype of `Q16` with range `0 .. Gain_Max_Raw` (16.0) in `fsac-types.ads`. The property is therefore enforced by the subtype, and the header attributes it to the wrong place. No ID in the block `0004 .. 0012` states it (section 5).
 
 ## 5. Obligations in the specifications with no statement yet
 
@@ -125,37 +129,40 @@ These sit outside the range `0001 .. 0034`, or belong to another area. Giving th
 | Obligation | Where it comes from | Evidence today |
 | :--- | :--- | :--- |
 | `Initial_State` is consistent with every valid parameter set | Comment on `Consistent` (damper) | An argument by reading (all limits are positive); no test or contract known |
+| Ki_Dt is never negative | Header of `fsac-control-params.ads` | Holds by the subtype `Gain` (note 12). No ID is free in the block `0004 .. 0012` |
 | Straight-line code with a constant execution time, inside the 0.60 ms window W4 | Damper header, "Timing shape" | Not measured (`FHA.md`, FHA-OI-4) |
 | The damper never guesses a measurement | Damper header, "Input validity rule" | Follows from 0026 and 0027 |
 | One state instance per lane, in the lane's own partition memory | Damper header, "State and reuse" | A partition and memory-map matter; the memory map does not exist |
 | Conversion to the physical surface sign and actuator units is done elsewhere | Damper header | An allocation boundary with partition P4, not built |
-| The mode logic reverts long before the hold counter reaches its bound | `fsac-control.ads`, "Hold_Count" | An `HLR-MOD` matter; the mode logic has its own tests (`test_signal_mgmt.adb`, not read) |
-| Persistent saturation is a reversion trigger | `fsac-control.ads` cites it as `HLR-MOD-xxxx` | An `HLR-MOD` matter; the cited ID is a placeholder (finding F-3) |
+| The mode logic reverts long before the hold counter reaches its bound | `fsac-control.ads`, "Hold_Count" | `HLR-MOD-0011` (Fail_Passive after 12 lost frames) and `HLR-MOD-0013` (the limit is at most half of 24, checked at compile time). See `HLR_MOD.md`. The trigger is the redundancy level `Lost`, not the damper's hold counter (F-10) |
+| Persistent saturation is a reversion trigger | `fsac-control.ads` cites it as `HLR-MOD-xxxx` | `HLR-MOD-0005` (Saturated for 10 frames gives Degraded_2). See `HLR_MOD.md` |
 | The quantised schedule is compared with the real-valued design | `fsac-control-params.ads`, "Resolution note" | `verification/mil/` does not exist; no such test is written |
 | Gains are produced by the control-law design, turned into an Ada constant by a code generator, and loaded with the image | `fsac-control-params.ads`, "Why parameters are a safety item" | `models/control_laws/` and `tools/codegen/` do not exist |
 
 ## 6. Findings in the specifications and tests
 
-Found while reading the files for this revision. A suggested action is given for each. The first two are comment edits in `fsac-control-params.ads` and do not affect the proof.
+Found while reading the files. A suggested action is given for each. F-1 and F-2 are comment edits in `fsac-control-params.ads` and do not affect the proof.
 
 | ID | Finding | Suggested action |
 | :-: | :--- | :--- |
 | F-1 | `fsac-control-params.ads` says a parameter set is rejected "by the loader's consistency test (HLR-CTL-002)". `HLR-CTL-002` has three digits and is not an ID. The rule belongs to the parameters block, so it is statement 0012. | Change the comment to `HLR-CTL-0012` |
 | F-2 | The comment on `Max_Integrator_Authority` says "0.30 * 6553 = 19660.8". That product is 1965.9. The intended arithmetic is 0.30 times 65 536, which is 19 660.8 (the constant 19_660 is right). | Change `6553` to `65536` in the comment |
-| F-3 | `fsac-control.ads` cites `HLR-MOD-xxxx` for the persistent-saturation trigger. It is a placeholder. | Replace it with a real ID when the `HLR-MOD` statements are written |
-| F-4 | The header of `fsac-control-params.ads` lists "Kq > 0 and Ki_Dt >= 0" as the predicate. The `Dynamic_Predicate` checks Kq only (and the limits). Ki_Dt >= 0 depends on the subtype `Gain`, which was not read. | Check the range of `Gain` in `fsac-types.ads`, or add the clause |
+| F-3 | **Closed except for the edit.** `fsac-control.ads` cites `HLR-MOD-xxxx` for the persistent-saturation trigger. Under `HLR_MOD.md` that is `HLR-MOD-0005`. | Change the comment in `fsac-control.ads` to `HLR-MOD-0005` |
+| F-4 | **Closed.** The header of `fsac-control-params.ads` credits the predicate with `Ki_Dt >= 0`. It holds by the subtype `Gain` (note 12), so the property is true, and the header misplaces it. | Comment edit in the params header: say that `Ki_Dt >= 0` comes from the subtype `Gain` |
 | F-5 | The test note in `fsac-control-gain_schedule.ads` says each breakpoint exactly and each midpoint within one bit. `test_core.adb` checks five of eight breakpoints (not 20, 45 or 90 kPa) and two midpoints (segments 1 and 5). | Add tests for the other breakpoints and segments, or reword the note |
 | F-6 | No test drives the integrator to its clamp or tests negative saturation (notes 7 and 8). | Add damper tests with a large negative error and with a long saturated run, expected values derived by hand |
 | F-7 | No test builds an invalid parameter set or schedule (note 10). | Add tests that expect the predicate failure |
 | F-8 | The reference model that would make the expected values independent is not written (note 6). | A later piece of work |
+| F-9 | Two separate floors act on `Kq`, both 0.10 in raw terms: `Min_Proportional_Gain` in `Make_Params` (statement 0033) and `Gain_Floor` in `Fsac.Modes` (`HLR-MOD-0015`, F-MOD-6). They are declared in different packages and nothing ties them. The campaign does not run both in series (note 11), so their combined effect is not tested. | Decide whether the floors are one concept. If so, declare it once. If not, say why in both headers. |
+| F-10 | The header of `fsac-control.ads` says the mode logic reverts "long before" the hold counter reaches its bound. `Fsac.Modes` does not read the hold counter and the damper's `Input_Invalid` status does not feed `Mode_Inputs`. The reversion is triggered by the redundancy level `Lost` for 12 frames (`HLR-MOD-0011`). The two counters measure the same events only if invalid input equals `Level = Lost`. The campaign IT-04 has them coincide, because blackout makes every sensor invalid. A frame where the voter returns an invalid value without `Level = Lost` is not in any test seen. | Read the Voter body, or add an integration case where the damper holds with a level above `Lost`. |
 
 ## 7. What this document does not cover
 
 1. **Closed-loop stability, gain and phase margins, behaviour at the actuator limits.** `FHA.md` records the missing lower gain margin as FC-16 and FHA-OI-1.
 2. **Whether the gains, limits and table values are right.** All are placeholders, including Min_Proportional_Gain.
 3. **Whether these statements are the right requirements.** They were derived from the code (section 1).
-4. **The bodies of the units.** None was read.
-5. **Other users of the damper.** `test_signal_mgmt.adb` runs the damper in integration tests (cites 0020) and was not read.
+4. **The bodies of the control units.** None was read.
+5. **Other users of the damper.** Only the integration campaign of `test_signal_mgmt.adb` was read; no other caller is known.
 6. **Independent review.** None.
 
 ## 8. Revision history
@@ -164,3 +171,4 @@ Found while reading the files for this revision. A suggested action is given for
 | :-: | :--- |
 | 1 | First version: the pitch-rate damper block, 0020 to 0034, derived from the specification. |
 | 2 | The parent (0001 to 0003), parameters (0004 to 0012) and gain-schedule (0013 to 0019) blocks added, from their specifications and from `test_core.adb`. The damper block gained its test evidence: statements 0020, 0021 and 0030 are now verified by test, 0022 is partly verified, and the proof clauses gained their test groups. Note 5 closed. Notes 6 to 10 and findings F-1 to F-8 added. |
+| 3 | Header path corrected to `HLR/`. F-3 and F-4 closed (the comment edits remain). Notes 11 and 12 and findings F-9 and F-10 added. Statements 0023, 0024, 0026 and 0034 gained integration evidence. Section 5 now names `HLR-MOD-0005`, `0011` and `0013`. No statement changed meaning. |

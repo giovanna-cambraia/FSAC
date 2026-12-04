@@ -20,6 +20,10 @@
 #   (C1 to C7), the Depends aspect, and the declarations of Make_Params and
 #   Rebase, all in the specification.
 #
+# WHAT A TEST LINK CLAIMS
+#   That a named check exercises the stated property. The test passes on the
+#   owner's machine; the anchor is exact text from the check line.
+#
 # RULES USED WHEN WRITING THIS FILE
 #   L-1  A link is a claim of evidence, so it is written only where the
 #        evidence exists and its anchor has been seen.
@@ -37,9 +41,12 @@
 
 
 HLR-CTL-0023 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C1: position limit
+HLR-CTL-0023 | test | software/core_spark/tests/test_signal_mgmt.adb#IT-02d the command stays within the output limit
 HLR-CTL-0024 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C2: rate limit
+HLR-CTL-0024 | test | software/core_spark/tests/test_signal_mgmt.adb#IT-02e the command never moves faster than the rate limit
 HLR-CTL-0025 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C3: integrator bound
 HLR-CTL-0026, HLR-CTL-0027 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C4: invalid input holds everything
+HLR-CTL-0026 | test | software/core_spark/tests/test_signal_mgmt.adb#IT-04c the command is held, unchanged, from the first lost frame
 HLR-CTL-0028 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C5: hold counter
 HLR-CTL-0029 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C6: status truth
 HLR-CTL-0031 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C7: the state stays consistent
