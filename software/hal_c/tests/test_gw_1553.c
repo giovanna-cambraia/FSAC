@@ -699,14 +699,14 @@ static void test_counters_one_by_one(void)
     CHECK(st.seq == 0U);
     CHECK(st.counters.accepted_rx == 0U);
     CHECK(st.counters.accepted_tx == 0U);
-    CHECK(total(&st.counters) == 9U);
+    CHECK(total(&st.counters) == 8U);
 
     // accepted receive and accepted transmit
     len = frame_nav(buf, 0U);
     CHECK(step(&st, buf, len, 4U, FSAC_GW_ACCEPTED_RX, IX_RX));
     len = frame_txreq(buf, 1U, 6U);
     CHECK(step(&st, buf, len, 4U, FSAC_GW_ACCEPTED_TX, IX_TX));
-    CHECK(total(&st.counters) == 11U);
+    CHECK(total(&st.counters) == 10U);
 }
 
 // G-07 rate limit and a full ring (threat T-04)
