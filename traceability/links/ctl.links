@@ -2,54 +2,115 @@
 # FSAC - Flight Stability Augmentation Computer
 # ===========================================================================
 # File        : traceability/links/ctl.links
-# Module      : Trace links for the HLR-CTL requirements (damper block)
+# Module      : Trace links for the HLR-CTL requirements (control laws)
 # Language    : Link file read by traceability/trace_check.py
-# Requirements: HLR-CTL-0020 .. HLR-CTL-0034 (docs/03_requirements/HLR/HLR_CTL.md)
+# Requirements: HLR-CTL-0001 .. HLR-CTL-0034
+#               (docs/03_requirements/HLR/HLR_CTL.md, revision 3)
 #
 # PURPOSE
-#   Says where the evidence for each damper requirement is. Each line is one
-#   claim: "this target is evidence of this requirement". trace_check.py
+#   Says where the evidence for each control-law requirement is. Each line is
+#   one claim: "this target is evidence of this requirement". trace_check.py
 #   verifies that every target file exists and that every anchor text is found
 #   in it. It does NOT run anything.
 #
 # WHAT A PROOF LINK CLAIMS
-#   That GNATprove proved the contract written at the anchor, in the run
-#   recorded in docs/05_security/PSecAC.md, section 6.1 (218 checks, all
-#   proved). It does not mean the requirement is the right one, and it does not
-#   rerun the prover. The anchors are the comments of the Step postcondition
-#   (C1 to C7), the Depends aspect, and the declarations of Make_Params and
-#   Rebase, all in the specification.
+#   That the contract written at the anchor is one GNATprove is asked to
+#   prove, in the run recorded in docs/05_security/PSecAC.md, section 6.1
+#   (218 checks, all proved). It does not mean the requirement is the right
+#   one, and it does not rerun the prover.
 #
 # WHAT A TEST LINK CLAIMS
-#   That a named check exercises the stated property. The test passes on the
-#   owner's machine; the anchor is exact text from the check line.
+#   That the check named at the anchor exists in test_core.adb (127 passed,
+#   0 failed) or test_signal_mgmt.adb (201 passed, 0 failed) and exercises the
+#   stated property. A check can cover only part of a requirement; the limits
+#   are in HLR_CTL.md, section 3 and notes 6 to 11.
+#
+# WHAT AN INSPECTION LINK CLAIMS
+#   That the declaration or comment at the anchor exists and says what the
+#   requirement says. Nothing was run.
 #
 # RULES USED WHEN WRITING THIS FILE
 #   L-1  A link is a claim of evidence, so it is written only where the
 #        evidence exists and its anchor has been seen.
-#   L-2  A test link names a test GROUP, never just the file.
+#   L-2  A test link names a check, never just the file.
 #
 # NOT LINKED ON PURPOSE
-#   HLR-CTL-0020, 0021, 0022   Their evidence is unit tests in test_core.adb,
-#                              whose check labels have not been identified yet.
-#                              No contract clause states the formula of the law,
-#                              so there is no proof link either.
-#   HLR-CTL-0030               Rate_Limited reporting is test-only; the
-#                              postcondition states only the Saturated half.
-#   Implementation links       The body (.adb) was not read; no anchor is known.
+#   HLR-CTL-0009, 0010   Their tests (the schedule Sched) were not seen by
+#                        their check names; only the predicate is linked.
+#   HLR-CTL-0012         Placeholder: the loader does not exist.
+#   HLR-CTL-0025         No test reaches the integrator limit (note 8).
+#   Implementation links The bodies (.adb) were not read; no anchor is known.
+#   IT-04c               Frames 21 to 40 are the harness, not the damper
+#                        (note 11); the link below is weaker than its name.
 # ===========================================================================
 
 
+HLR-CTL-0001 | inspection | software/core_spark/src/control/fsac-control.ads#type Loop_Status is
+HLR-CTL-0002 | inspection | software/core_spark/src/control/fsac-control.ads#subtype Hold_Count is Natural range 0 .. Max_Uncorrected_Frames;
+HLR-CTL-0002 | test | software/core_spark/tests/test_core.adb#D-03g hold counter saturates at the bound
+HLR-CTL-0003 | test | software/core_spark/tests/test_core.adb#D-03c command held
+HLR-CTL-0003 | test | software/core_spark/tests/test_core.adb#D-03e status is Input_Invalid
+HLR-CTL-0004 | analysis | software/core_spark/src/params/fsac-control-params.ads#Pitch_Rate_Params.Kq > 0
+HLR-CTL-0005 | analysis | software/core_spark/src/params/fsac-control-params.ads#<= Max_Integrator_Authority;
+HLR-CTL-0006 | analysis | software/core_spark/src/params/fsac-control-params.ads#Pitch_Rate_Params.Out_Limit > 0
+HLR-CTL-0007 | analysis | software/core_spark/src/params/fsac-control-params.ads#Pitch_Rate_Params.Rate_Limit > 0
+HLR-CTL-0008 | analysis | software/core_spark/src/params/fsac-control-params.ads#<= Pitch_Rate_Params.Out_Limit
+HLR-CTL-0009 | analysis | software/core_spark/src/params/fsac-control-params.ads#function Well_Formed (S : Gain_Schedule) return Boolean is
+HLR-CTL-0010 | analysis | software/core_spark/src/params/fsac-control-params.ads#function Well_Formed (S : Gain_Schedule) return Boolean is
+HLR-CTL-0011 | inspection | software/core_spark/src/params/fsac-control-params.ads#subtype Valid_Gain_Schedule is Gain_Schedule
+HLR-CTL-0013 | proof | software/core_spark/src/control/fsac-control-gain_schedule.ads#function Find_Segment
+HLR-CTL-0014 | proof | software/core_spark/src/control/fsac-control-gain_schedule.ads#function Blend_Factor
+HLR-CTL-0015 | test | software/core_spark/tests/test_core.adb#G-03a rising Kq
+HLR-CTL-0015 | test | software/core_spark/tests/test_core.adb#G-03b rising Ki
+HLR-CTL-0015 | test | software/core_spark/tests/test_core.adb#G-04 falling Kq
+HLR-CTL-0016 | proof | software/core_spark/src/control/fsac-control-gain_schedule.ads#P1: no overshoot, for both gains
+HLR-CTL-0016 | proof | software/core_spark/src/control/fsac-control-gain_schedule.ads#function Interpolate
+HLR-CTL-0016 | test | software/core_spark/tests/test_core.adb#G-05a sweep stays inside table bounds
+HLR-CTL-0017 | test | software/core_spark/tests/test_core.adb#G-01a Kq at first breakpoint
+HLR-CTL-0017 | test | software/core_spark/tests/test_core.adb#G-01c Kq at last breakpoint
+HLR-CTL-0017 | test | software/core_spark/tests/test_core.adb#G-02a Kq exactly at breakpoint 2
+HLR-CTL-0017 | test | software/core_spark/tests/test_core.adb#G-02b Kq exactly at breakpoint 4
+HLR-CTL-0017 | test | software/core_spark/tests/test_core.adb#G-02d Kq exactly at breakpoint 6
+HLR-CTL-0018 | proof | software/core_spark/src/control/fsac-control-gain_schedule.ads#P3: clamped ends
+HLR-CTL-0018 | test | software/core_spark/tests/test_core.adb#G-01d Kq above table is clamped
+HLR-CTL-0018 | test | software/core_spark/tests/test_core.adb#G-01e Ki above table is clamped
+HLR-CTL-0019 | inspection | software/core_spark/src/control/fsac-control-gain_schedule.ads#Find_Segment is a loop of at most 7 iterations
+HLR-CTL-0020 | test | software/core_spark/tests/test_core.adb#D-01 command, frame 5
+HLR-CTL-0020 | test | software/core_spark/tests/test_core.adb#D-04 first negative command
+HLR-CTL-0021 | test | software/core_spark/tests/test_core.adb#D-01 integrator after frame 5
+HLR-CTL-0021 | test | software/core_spark/tests/test_core.adb#D-03b integrator before the fault
+HLR-CTL-0022 | test | software/core_spark/tests/test_core.adb#D-02 integrator still frozen
 HLR-CTL-0023 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C1: position limit
+HLR-CTL-0023 | test | software/core_spark/tests/test_core.adb#D-02 command reaches the limit
 HLR-CTL-0023 | test | software/core_spark/tests/test_signal_mgmt.adb#IT-02d the command stays within the output limit
 HLR-CTL-0024 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C2: rate limit
+HLR-CTL-0024 | test | software/core_spark/tests/test_core.adb#D-02 rate limited, frame
 HLR-CTL-0024 | test | software/core_spark/tests/test_signal_mgmt.adb#IT-02e the command never moves faster than the rate limit
 HLR-CTL-0025 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C3: integrator bound
 HLR-CTL-0026, HLR-CTL-0027 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C4: invalid input holds everything
+HLR-CTL-0026 | test | software/core_spark/tests/test_core.adb#D-03c command held
+HLR-CTL-0026 | test | software/core_spark/tests/test_core.adb#D-03d integrator frozen
 HLR-CTL-0026 | test | software/core_spark/tests/test_signal_mgmt.adb#IT-04c the command is held, unchanged, from the first lost frame
+HLR-CTL-0027 | test | software/core_spark/tests/test_core.adb#D-03e status is Input_Invalid
+HLR-CTL-0027 | test | software/core_spark/tests/test_core.adb#D-03j status leaves Input_Invalid
 HLR-CTL-0028 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C5: hold counter
+HLR-CTL-0028 | test | software/core_spark/tests/test_core.adb#D-03f hold counter is 1
+HLR-CTL-0028 | test | software/core_spark/tests/test_core.adb#D-03g hold counter saturates at the bound
+HLR-CTL-0028 | test | software/core_spark/tests/test_core.adb#D-03i hold counter cleared by a valid frame
 HLR-CTL-0029 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C6: status truth
+HLR-CTL-0029 | test | software/core_spark/tests/test_core.adb#D-02 saturated at frame 10
+HLR-CTL-0030 | test | software/core_spark/tests/test_core.adb#D-01 rate limited, frame
+HLR-CTL-0030 | test | software/core_spark/tests/test_core.adb#D-01 nominal, frame 5
+HLR-CTL-0030 | test | software/core_spark/tests/test_core.adb#D-02 rate limited, frame
 HLR-CTL-0031 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#C7: the state stays consistent
+HLR-CTL-0031 | test | software/core_spark/tests/test_core.adb#D-01 state consistent, frame
+HLR-CTL-0031 | test | software/core_spark/tests/test_core.adb#D-05d state consistent after Rebase
 HLR-CTL-0032 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#Depends =>
 HLR-CTL-0033 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#function Make_Params
+HLR-CTL-0033 | test | software/core_spark/tests/test_core.adb#D-05e Kq floor applied
+HLR-CTL-0033 | test | software/core_spark/tests/test_core.adb#D-05f Ki_Dt passed through
+HLR-CTL-0033 | test | software/core_spark/tests/test_core.adb#D-05g Kq above the floor unchanged
 HLR-CTL-0034 | proof | software/core_spark/src/control/fsac-control-pitch_rate_damper.ads#procedure Rebase
+HLR-CTL-0034 | test | software/core_spark/tests/test_core.adb#D-05a Rebase clamps integrator
+HLR-CTL-0034 | test | software/core_spark/tests/test_core.adb#D-05b Rebase clamps last command
+HLR-CTL-0034 | test | software/core_spark/tests/test_core.adb#D-05c Rebase keeps the hold counter

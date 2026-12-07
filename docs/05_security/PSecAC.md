@@ -6,7 +6,7 @@
 | Standards vocabulary | RTCA DO-326A / ED-202A (process), DO-356A / ED-203A (methods), DO-355 / ED-204 (continued airworthiness, named only) |
 | Scope | The airworthiness security work of the FSAC project: what is done, in what order, with what evidence |
 | Inputs | `security_architecture.md`, `TARA.md`, `docs/02_system/FHA.md`, `ICD_mission_bus.md`, `secure_boot.md`, `docs/03_requirements/requirements_index.md` |
-| Status | **Plan of a learning and portfolio project, with a record of the evidence so far (revision 2). There is no certification authority, no applicant and no aircraft programme behind it.** It uses the structure of a PSecAC so the work can be reviewed the way a real one would be. |
+| Status | **Plan of a learning and portfolio project, with a record of the evidence so far (revision 3). There is no certification authority, no applicant and no aircraft programme behind it.** It uses the structure of a PSecAC so the work can be reviewed the way a real one would be. |
 | Vocabulary note | The names of the DO-326A work products in section 4 are written as the author recalls them. Check them against your copy of the standard before quoting them anywhere. |
 
 ## 1. Purpose
@@ -26,7 +26,7 @@ Three aims:
 | System | The FSAC: three LRUs, each a command lane and a monitor lane, plus an I/O FPGA and a hardware Root of Trust (`security_architecture.md`, section 2) |
 | Safety context | An aerodynamically unstable airframe; the flight-critical function must never be reduced by a security reaction in flight (`security_architecture.md`, section 1). Severities come from `FHA.md`, which is itself a preliminary assessment. |
 | Interfaces in scope | Mission bus (E1), maintenance and data loader (E2), debug (E3), CCDL (E4), sensor buses (E5), supply chain (E6), removable media (E7), physical and EM (E8) |
-| What is built | **Secure boot** reader, decision and commit: implemented and tested against a fake verifier. **Mission-bus parser**: implemented; its test is written and reported passing. **Sensor driver**: implemented and tested. The CCDL, the maintenance session (P7), the log (P8), the hypervisor and the hardware are specified, not built. |
+| What is built | **Secure boot** reader, decision and commit: implemented and tested against a fake verifier. **Mission-bus parser**: implemented; its test passes (4822 checks, section 6.1). **Sensor driver**: implemented and tested. The CCDL, the maintenance session (P7), the log (P8), the hypervisor and the hardware are specified, not built. |
 | Certification target | None. The project follows the structure of DO-326A and DO-178C Level A for the flight-critical code, as a training exercise. |
 
 ## 3. Security scope
@@ -49,7 +49,7 @@ The steps follow the DO-326A process. Names are as recalled (see the vocabulary 
 
 | Process step | Work product | File | State |
 | :--- | :--- | :--- | :-: |
-| Plan | This plan | `PSecAC.md` | written, revision 2 |
+| Plan | This plan | `PSecAC.md` | written, revision 3 |
 | Security scope definition | Scope | `security_architecture.md`, sections 2 to 4 | written |
 | Preliminary risk assessment (aircraft and system level) | Threat and risk assessment | `TARA.md`, revision 2 (severities taken from `FHA.md`) | written |
 | Security architecture | Measures and flows | `security_architecture.md`, section 5 | written |
@@ -81,7 +81,7 @@ The working rule used instead:
 | Proved | A tool showed it for all inputs within stated assumptions | GNATprove: 218 checks, all proved, for the SPARK core, signal management, modes and the bridge |
 | Tested | A repeatable test passed on the owner's machine, output pasted | `test_secure_boot`: 846 passed, 0 failed |
 | Reviewed | A person read it against a checklist | none yet |
-| Written | Exists in the repository, but the owner's run is not recorded here with numbers | the gateway tests (the owner reports them passing; the numbers are not recorded) |
+| Written | Exists in the repository, but the owner's run is not recorded here with numbers | the maintenance and CCDL specifications (no code, no run) |
 | Assumed | Stated as a precondition, not checked here | the crypto library and the Root of Trust behave as `secure_boot.md`, section 8 lists |
 
 ## 6. Activities and verification
@@ -95,21 +95,21 @@ Evidence status as of this revision. "Tested" always means against the fakes and
 | Production refuses a test key | T-24 | group D-04 | **tested** |
 | Anti-rollback and commit rules | T-09 | groups D-06, C-01, S-01 | **tested** |
 | Structural coverage of `fsac_secure_boot.c` | all of the above | `gcov` | **tested**: 100 percent of 121 lines, 100 percent of 122 branches |
-| Gateway parser tests per ICD row | T-01 to T-06 | `software/hal_c/tests/test_gw_1553.c`, groups G-02 to G-05, G-07 to G-12 | written; reported passing, numbers not recorded |
-| Length sweep with exact allocation | T-01 | group G-05 | written; reported passing; sanitizer run not done |
-| Deterministic fuzz campaign, 200000 frames | T-01 | group G-13 | written; reported passing |
-| A rejection only moves a counter (gateway half of the claim) | T-07 | groups G-06 and G-13 | written; reported passing |
-| Structural coverage of `fsac_gw_1553.c` | | `gcov` | not recorded |
+| Gateway parser tests per ICD row | T-01 to T-06 | `software/hal_c/tests/test_gw_1553.c`, groups G-02 to G-05, G-07 to G-12 | **tested**: 4822 passed, 0 failed (fake bus input) |
+| Length sweep with exact allocation | T-01 | group G-05 | **tested**; sanitizer run not done |
+| Deterministic fuzz campaign, 200000 frames | T-01 | group G-13 | **tested**: fixed seed, no check failed |
+| A rejection only moves a counter (gateway half of the claim) | T-07 | groups G-06 and G-13 | **tested**; the first run found two wrong totals in the test (section 7.1) |
+| Structural coverage of `fsac_gw_1553.c` | | `gcov` | **tested**: 100 percent of 141 lines, 100 percent of 112 branches, 100 percent of 19 calls; no sanitizer run |
 | Run of the boot and gateway tests under a memory sanitizer | T-01 (`SECR-GW-0002`, `SECR-BOOT-0003`) | needs a Linux or WSL run | not done |
 | MISRA tool check of `fsac_secure_boot` and `fsac_gw_1553` | | no tool run | not done |
-| Trace links for the security requirements | all | `traceability/links/security.links`, `traceability/trace_check.py` | **run**: 1 link file, 0 errors, every path and anchor resolves. The checker verifies links, not results, and is not a qualified tool |
+| Trace links for the security requirements | all | `traceability/links/security.links`, `traceability/trace_check.py` | **run**: 8 link files, 182 IDs seen, 173 defined, 9 undefined, 0 errors. The checker verifies links, not results, and is not a qualified tool |
 | Test that no gateway anomaly changes any mode or control output | T-07 (integration half) | integration test with `modes` | planned (Part 6 and later) |
 | Review of the memory map for P6 against control state | T-05 | `software/config/memory_map/` | not started (the map does not exist yet) |
 | Maintenance interlock test | T-11, T-12 | needs `ICD_maintenance.md` | not started |
 | Authenticated CCDL frame tests | T-15, T-16 | needs `ICD_ccdl.md` | not started |
 | Reproducible build check | T-21, T-22 | `ci/gates.yaml` | not started |
 | Review of hardware debug fuse and key handling | T-14, T-23 | `HW_PHAC`, process review | not started |
-| Repository scan for private signing keys (`SECR-PLAN-0004`) | T-23 | a scan of the repository | not done |
+| Repository scan for private signing keys (`SECR-PLAN-0004`) | T-23 | a scan of the repository | **done**: one pattern, tree and history empty; weak evidence (a clean scan is not proof the rule holds) |
 | Penetration test | all | none | not planned |
 
 ### 6.1 Verification record at this revision
@@ -125,12 +125,13 @@ The full record belongs to the verification campaign document (Part 6). This is 
 | `test_sensor_ingest` | 154 passed, 0 failed |
 | `test_secure_boot` | **846 passed, 0 failed** (first run 845 and 1 failed, section 7.1) |
 | Coverage of `fsac_secure_boot.c` | lines 100 percent of 121, branches 100 percent of 122, taken 100 percent, calls 100 percent of 38 |
-| `test_gw_1553` | reported passing; numbers not recorded |
-| `trace_check.py` | 173 IDs seen, 25 defined, 148 undefined, 1 link file, 0 errors |
+| `test_gw_1553` | **4822 passed, 0 failed** (first run: 4820 passed, 2 failed, section 7.1) |
+| Coverage of `fsac_gw_1553.c` | lines 100 percent of 141, branches 100 percent of 112, calls 100 percent of 19 |
+| `trace_check.py` | 8 link files, 182 IDs seen, 173 defined, 9 undefined, 0 errors |
 
 | Environment | Value |
 | :--- | :--- |
-| Commit | `fa03aba`, **plus changes not committed at the time**: the gateway test file, the corrections of section 11 and the fixed fake verifier. The tag of milestone M1 will fix this. |
+| Commit | `4e2a17b` |
 | Platform | Windows, Git Bash (MINGW64) |
 | Compiler | GCC (GNAT-FSF-builds) 16.1.0 |
 | Prover | GNATprove FSF 16.1.0 |
@@ -156,6 +157,7 @@ The assistant's files contained errors that reading did not catch and running di
 | :--- | :--- | :--- | :--- |
 | Compiling the gateway | `bool` used without `#include <stdbool.h>` | `fsac_gw_1553.c` | include added |
 | The tamper sweep of group D-05 | The fake signature could be fooled: a change of `key_id` cancelled a change of data, so a tampered manifest still "verified" | `test_secure_boot.c` (the fake, not the code under test) | the key handle is now written into the signature bytes; 846 checks pass |
+| First run of group G-06 | Two of the per-call counter totals were wrong: a rejection was counted as moving two counters, when it moves one | `test_gw_1553.c` | the totals were corrected; the code under test was not changed; 4822 checks pass |
 | First run of the trace checker | It found none of the 25 definitions (the table separator pattern was too strict) and counted markdown outside `docs/` as implementation | `trace_check.py` | both fixed |
 | Reading the checker's output | The "tested" column counts header citations, so it overstates coverage (`SECR-ARC` showed tested 2 while `SECR-ARC-0001` has no test) | `trace_check.py` | a `links` column was added; the compliance matrix uses links only |
 | Writing the code against the documents | Several documents contradicted the code: the order of the broadcast and address checks, the rule on counter jumps, the claim that no field is used before the signature, image IDs that made an eight-image manifest impossible | `ICD_mission_bus.md`, `secure_boot.md`, `fsac_secure_boot.h` | corrected (section 11) |
@@ -167,7 +169,7 @@ Milestones follow the project's parts and git tags. No calendar dates are promis
 
 | Milestone | Content | Suggested tag | Done when |
 | :--- | :--- | :--- | :--- |
-| M1 | Security documents and code of Part 5 | `part5-security` | the corrections of section 11 are applied and the gateway test numbers are recorded. The three runs are otherwise done |
+| M1 | Security documents and code of Part 5 | `part5-security` | the corrections of section 11 are applied and the gateway test numbers and coverage are recorded. All three runs are done |
 | M2 | FHA, this plan, requirements index, trace checker and link files | `part6-docs` | the files exist and the checker reports no error. **Not yet: the HLR statements are not written** |
 | M3 | Compliance matrix and verification campaign plan | `part6-compliance` | every row has a status, none hides a gap. Files go in `docs/07_cert_data/` |
 | M4 | Maintenance session (P7) and CCDL specification | none yet | `ICD_maintenance.md` and `ICD_ccdl.md` written |
@@ -178,7 +180,7 @@ Milestones follow the project's parts and git tags. No calendar dates are promis
 | Item | Rule |
 | :--- | :--- |
 | Baseline | A git tag per milestone. A test result belongs to the commit it was run on; results from another commit do not count. Section 6.1 records the commit and what was uncommitted. |
-| Signing keys | No private signing key is ever in the repository (`secure_boot.md`, K-1). Test keys are generated locally by a script. A scan to confirm this is not done (section 6). |
+| Signing keys | No private signing key is ever in the repository (`secure_boot.md`, K-1). Test keys are generated locally by a script. A scan to confirm this is done (section 6); the scan is weak evidence. |
 | FPGA bitstream | ADR-007 requires the bitstream version to be recorded with the software baseline. This goes in the configuration index (Part 6). |
 | Toolchain | Pinned by hash when `ci/docker/` exists (SM-11). Until then, the compiler version used for each run is recorded with its output (section 6.1). |
 | Generated files | Coverage files, test executables and `trace_matrix.csv` are not committed (`.gitignore`). |
@@ -221,11 +223,13 @@ Corrections requested during the writing of Part 5. A resent file closes an item
 | D-10 | `ICD_mission_bus.md` and `fsac_gw_1553.h` | Word count 0: a transmit request is not listed; a receive frame implies 66 bytes | **half open**: fixed in the ICD (revision 2); the comment in `fsac_gw_1553.h` still has the old sentence |
 | D-11 | `TARA.md`, section 4 | The count of Medium residuals is 4 | fixed in revision 2; to confirm |
 | D-12 | `TARA.md`, section 3 | Real failure-condition IDs instead of the placeholders | fixed in revision 2; to confirm |
-| D-13 | several | Folder names: the repository uses `secure_boot_loader` and `mission_gateway` | **partly open**: fixed in `secure_boot.md`; the file banners of `fsac_secure_boot.c` and `fsac_gw_1553.c`, and the build comments of `test_secure_boot.c` and `test_gw_1553.c`, still name the old folders |
+| D-13 | several | Folder names: the repository uses `secure_boot_loader` and `mission_gateway` | **partly open**: fixed in `secure_boot.md`, `ICD_mission_bus.md` and `PSecAC.md`; still open in the file banners of `fsac_secure_boot.c` and `fsac_gw_1553.c`, and in the build comments of `test_secure_boot.c` and `test_gw_1553.c` |
 | D-14 | `test_secure_boot.c` | The fake signature could be fooled by a key change | closed (846 checks pass) |
 | D-15 | `requirements_index.md`, section 5.1 | Six gateway rules and the boot restart rule are proposed, not adopted | open: an owner decision |
 | D-16 | `FHA.md`, section 8.1 | Replace the TARA mapping table with the corrected one | to confirm |
 | D-17 | `trace_check.py` | Search subfolders for link files (`rglob`), and the optional warning when no link file exists | to confirm |
+| D-18 | `test_gw_1553.c` | The per-call counter totals in group G-06 counted a rejection as moving two counters; the test totals were wrong, the code was not | closed (4822 checks pass) |
+| D-19 | `TARA.md`, section 6 | The gateway verification rows still say "written; the owner reports it passing"; they need the recorded run | open: resend `TARA.md`, revision 3, which changes them to "tested" |
 
 ## 12. Requirements
 
@@ -257,3 +261,4 @@ The IDs are defined in `docs/03_requirements/requirements_index.md`, section 4. 
 | :-: | :--- |
 | 1 | First version: plan only, all evidence "written". |
 | 2 | **Evidence statuses** changed to what ran: the boot code is tested (846 checks, 100 percent coverage, fake verifier), the gateway is written and reported passing, the trace checker and link file are run. **Section 6** gained the rows for coverage, the sanitizer run, the MISRA tool check, the key scan and the links. **Section 6.1** records the runs, the commit and the tool versions, and the unexplained GNATprove count. **Section 7.1** added: the defects found by running. **Section 5.2** gives today's example for each label. **Section 9** records the generated files that are not committed. **Section 11** brought up to date (D-01 to D-14) and extended (D-15 to D-17). **Section 8** moves the compliance documents to `docs/07_cert_data/` and says M2 is not done. |
+| 3 | **Section 6**: the gateway coverage row now has recorded numbers (141 lines, 112 branches, 19 calls), the trace row gives 8 link files and 182/173/9 IDs, the key-scan row is done (one pattern, tree and history empty, weak evidence). **Section 6.1**: the results table records the gateway coverage row, the trace row is updated, and the environment table names commit `4e2a17b`. **Section 7.1**: the G-06 row added (wrong per-call totals in the test, not the code). **Section 8**: M1 "done when" now includes the gateway coverage numbers. **Section 11**: D-13 extended (the ICD and PSecAC were also corrected), D-18 and D-19 added. **Section 9**: the key-scan sentence says the scan is done but is weak evidence. |

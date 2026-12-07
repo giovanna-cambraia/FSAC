@@ -5,8 +5,8 @@
 | File | `docs/03_requirements/requirements_index.md` |
 | Purpose | The ID scheme, the ID ranges in use, and the full list of security requirements |
 | Consumers | The trace checker (`traceability/trace_check.py`), the link files (`traceability/links/`), the compliance matrix (Part 6), every file header |
-| Status | **Index of a learning and portfolio project. Most statements are not written.** Only the 25 security and process requirements of section 4 have statements here. Every `HLR-*` and `SYS-*` ID in the repository is cited by code and tests but defined nowhere (section 3). |
-| Checker result at this revision | 173 IDs seen, **25 defined (all in section 4), 148 undefined**, 1 link file, 0 errors. `trace_check.py` reads definitions only from the first cell of the section 4 tables, and ignores any table whose header says "proposed". |
+| Status | **Index of a learning and portfolio project.** The 25 security and process requirements of section 4 are defined here. The `HLR-*` and `SYS-*` statements are defined in `docs/03_requirements/HLR/HLR_*.md` (section 3). Those statements are derived from as-built code, not independent requirements. |
+| Checker result at this revision | 182 IDs seen, **173 defined, 9 undefined**, 8 link files, 0 errors, W-ORPHAN 0, W-NOTEST 1 (`HLR-CTL-0012`, a placeholder). The 9 undefined are `HLR-NUM-0007 .. 0009` (unassigned, cited by `FSAC.md`) and the 6 proposals of section 5.1. 173 is the 25 security IDs plus the 148 HLR and SYS IDs. `trace_check.py` reads definitions from the first cell of table rows under `docs/03_requirements/`, with backticks removed, and ignores tables whose header says "proposed". |
 
 ## 1. Purpose
 
@@ -43,18 +43,18 @@ Built from the harvest of the repository and the output of the trace checker. "C
 
 | Area | Meaning | IDs in use | Cited by | Statements |
 | :--- | :--- | :--- | :--- | :--- |
-| HSI | Hardware-software interface, sensor driver | `HLR-HSI-0001 .. 0013` | `fsac_hsi_sensor.h` (0001 to 0012), `fsac_sensor_ingest.c`, `test_sensor_ingest.c`, `hal_c/misra/README.md`; 0013 by ADR-007, `fsac-platform_ports.ads` and `test_bridge.adb` | 0012 (NULL arguments are reported and never dereferenced) is stated in ADR-008, and 0013 (a sample is rejected when any hw_flags bit is set) in ADR-007. The rest are not written |
-| SIG | Signal management | `HLR-SIG-0001 .. 0048`, in five blocks: 0001 to 0004 (`fsac-signal_mgmt.ads`), 0005 to 0012 (`mid_value_select`), 0013 to 0024 (`cross_check`, ADR-009), 0025 to 0034 (`observer`, ADR-010), 0035 to 0048 (`voter`, ADR-011) | those files and `test_signal_mgmt.adb` | not written |
-| MOD | Mode logic | `HLR-MOD-0001 .. 0016` | `fsac-modes.ads`, ADR-012, `test_signal_mgmt.adb` | not written |
-| CTL | Control laws, SPARK core | `HLR-CTL-0001 .. 0034`, in four blocks: 0001 to 0003 (`fsac-control.ads`), 0004 to 0012 (`fsac-control-params.ads`), 0013 to 0019 (`gain_schedule`), 0020 to 0034 (`pitch_rate_damper`) | those files, `test_core.adb` (cites 0013 and 0020), `test_signal_mgmt.adb` (0020), the root `README.md` (0012) | not written |
-| NUM | Numerics, fixed point | `HLR-NUM-0001 .. 0006` and `0010 .. 0018`; **0007 to 0009 are cited nowhere** | `fsac-types.ads` (0001 to 0006), `fsac-fixed_math` (0010 to 0018), `test_core.adb` | not written |
-| BRG | Ada/C bridge | `HLR-BRG-0001 .. 0006` | `fsac-platform_ports.ads`, `test_bridge.adb` | not written |
-| SYS | Root package (level HLR, area SYS, rule I-7) | `HLR-SYS-0001 .. 0004` | `fsac.ads` | not written |
-| SUB | Probably the Ada language subset (inferred from the file, not confirmed) | `HLR-SUB-0001 .. 0008` | `fsac.adc` (the `pragma Restrictions` file) | not written |
-| TIM, SAF | System requirements (level SYS) | `SYS-TIM-0001 .. 0003`, `SYS-SAF-0001` | `fsac.ads` (lines 28 to 31); `SYS-SAF-0001` also `FDIR_timing_analysis.md` | not written |
+| HSI | Hardware-software interface, sensor driver | `HLR-HSI-0001 .. 0013` | `fsac_hsi_sensor.h` (0001 to 0012), `fsac_sensor_ingest.c`, `test_sensor_ingest.c`, `hal_c/misra/README.md`; 0013 by ADR-007, `fsac-platform_ports.ads` and `test_bridge.adb` | written in `HLR_HSI.md` (0001 to 0013). ADR-008 and ADR-007 state 0012 and 0013 as well |
+| SIG | Signal management | `HLR-SIG-0001 .. 0048`, in five blocks: 0001 to 0004 (`fsac-signal_mgmt.ads`), 0005 to 0012 (`mid_value_select`), 0013 to 0024 (`cross_check`, ADR-009), 0025 to 0034 (`observer`, ADR-010), 0035 to 0048 (`voter`, ADR-011) | those files and `test_signal_mgmt.adb` | written in `HLR_SIG.md` |
+| MOD | Mode logic | `HLR-MOD-0001 .. 0016` | `fsac-modes.ads`, ADR-012, `test_signal_mgmt.adb` | written in `HLR_MOD.md`. The split of the 16 IDs is an assignment made in that file |
+| CTL | Control laws, SPARK core | `HLR-CTL-0001 .. 0034`, in four blocks: 0001 to 0003 (`fsac-control.ads`), 0004 to 0012 (`fsac-control-params.ads`), 0013 to 0019 (`gain_schedule`), 0020 to 0034 (`pitch_rate_damper`) | those files, `test_core.adb` (cites 0013 and 0020), `test_signal_mgmt.adb` (0020), the root `README.md` (0012) | written in `HLR_CTL.md` |
+| NUM | Numerics, fixed point | `HLR-NUM-0001 .. 0006` and `0010 .. 0018`; **0007 to 0009 are cited nowhere** | `fsac-types.ads` (0001 to 0006), `fsac-fixed_math` (0010 to 0018), `test_core.adb` | written in `HLR_NUM.md` (0001 to 0006 and 0010 to 0018) |
+| BRG | Ada/C bridge | `HLR-BRG-0001 .. 0006` | `fsac-platform_ports.ads`, `test_bridge.adb` | written in `HLR_BRG.md` |
+| SYS | Root package (level HLR, area SYS, rule I-7) | `HLR-SYS-0001 .. 0004` | `fsac.ads` | written in `HLR_SYS.md` |
+| SUB | Ada language subset (the restrictions of `fsac.adc`) | `HLR-SUB-0001 .. 0008` | `fsac.adc` (the `pragma Restrictions` file) | written in `HLR_SYS.md`. Confirmed by the header of `fsac.adc` as the Ada language subset |
+| TIM, SAF | System requirements (level SYS) | `SYS-TIM-0001 .. 0003`, `SYS-SAF-0001` | `fsac.ads` (lines 28 to 31); `SYS-SAF-0001` also `FDIR_timing_analysis.md` | written in `HLR_SYS.md` as statements derived from comments in `fsac.ads`, not from a system requirements document |
 | ARC, BOOT, GW, MNT, DBG, LOG, TARA, PLAN | Security and process | see section 4 | Part 5 documents, code and tests | **written** (section 4) |
 
-No file in `docs/` states any `HLR-*` or `SYS-*` requirement. The IDs in code headers point at no text yet.
+Every `HLR-*` and `SYS-*` ID in use has a statement in `docs/03_requirements/HLR/`. Each statement was derived from the code and tests, so none is independent of them, and none has been reviewed.
 
 ## 4. Security requirements
 
@@ -91,7 +91,7 @@ Where the evidence is recorded: `traceability/links/security.links`. A test link
 
 | ID | Statement | Method | Evidence | State |
 | :--- | :--- | :-: | :--- | :-: |
-| SECR-GW-0001 | The mission gateway shall accept only messages listed in the mission-bus ICD, with the exact word count and field ranges listed there. | Test | `test_gw_1553.c`, groups G-02, G-03 and G-04. The owner reports it passing; the numbers are not recorded here. | stated, evidence written |
+| SECR-GW-0001 | The mission gateway shall accept only messages listed in the mission-bus ICD, with the exact word count and field ranges listed there. | Test | `test_gw_1553.c`, groups G-02, G-03 and G-04. The whole file passes: 4822 passed, 0 failed (commit `4e2a17b`, gcc 16.1.0 and MinGW 15.2.0). The count is for the file, not per group. | stated, evidence written |
 | SECR-GW-0002 | The mission gateway shall never write outside its output buffer, for any input. | Test, Analysis | groups G-05 and G-13. **A normal run does not show this; it needs a run under a memory sanitizer (`-fsanitize=address,undefined`), which is not done.** | stated, evidence written |
 | SECR-MNT-0001 | Maintenance sessions shall exist only on the ground with the maintenance switch armed. | Test | needs `ICD_maintenance.md` and partition P7. Not started. | placeholder |
 | SECR-DBG-0001 | Debug interfaces shall be disabled in production hardware. | Inspection | hardware review (`HW_PHAC`). Not started. | placeholder |
@@ -122,8 +122,8 @@ Where the evidence is recorded: `traceability/links/security.links`. A test link
 | X-4 | The restart-in-flight rule of `secure_boot.md`, section 1, has no ID. | Open: proposed as `SECR-BOOT-0009` below. |
 | X-5 | Headers cite ranges, so a plain search finds only the two ends. | **Resolved**: rule I-6, and the trace checker expands ranges. |
 | X-6 | A header that cites a range counts every ID in it as "tested", even when no test covers some of them. For example the area table shows `SECR-ARC tested 2` while `SECR-ARC-0001` has no test. | Open, by design: only link files with anchors say which test covers which requirement. The compliance matrix is built from the links, never from header citations. |
-| X-7 | No `HLR-*` or `SYS-*` statement exists. The 148 undefined IDs are cited by code and tests, defined by nothing. | Open: the statements are the next series of documents. |
-| X-8 | `HLR-NUM-0007` to `0009` are cited by nothing. | Open: either the numbers are free, or a file cites them in a form the pattern misses. |
+| X-7 | The `HLR-*` and `SYS-*` statements did not exist (148 IDs). | **Resolved in form, open in substance**: statements exist (section 3), derived from the code. An independent review is still needed (HANDOFF caveat 3). |
+| X-8 | `HLR-NUM-0007` to `0009` are cited by nothing. | Open: `HLR_NUM.md` leaves them unassigned. They stay free (rule I-2). |
 
 ### 5.1 Proposed new security requirements (not adopted until the owner says so)
 
@@ -148,7 +148,7 @@ If these are adopted, the six rows move to section 4.2 (and `SECR-BOOT-0009` to 
 | Are `HLR-SIG-0001 .. 0012` the vocabulary and `Mid_Value_Select` IDs? | Yes: 0001 to 0004 are cited by `fsac-signal_mgmt.ads`, and 0005 to 0012 by `fsac-signal_mgmt-mid_value_select.ads`. |
 | Does any header cite an ID outside the ranges of section 3? | No. |
 | Does any header cite `SYS` or `LLR` IDs? | `SYS` yes (`SYS-TIM`, `SYS-SAF`, in `fsac.ads`). `LLR`: none. |
-| Does any document state an `HLR` requirement? | Only two, in ADRs: `HLR-HSI-0012` (ADR-008) and `HLR-HSI-0013` (ADR-007). They should move into this folder when the statements are written. |
+| Does any document state an `HLR` requirement? | Yes: `HLR_SYS.md`, `HLR_CTL.md`, `HLR_NUM.md`, `HLR_HSI.md`, `HLR_BRG.md`, `HLR_SIG.md` and `HLR_MOD.md` hold all of them. ADR-008 and ADR-007 still hold 0012 and 0013 of HSI as well; the two copies must say the same. |
 
 ## 7. Commands
 
@@ -166,7 +166,7 @@ To list every requirement ID cited anywhere, with a count (a plain search finds 
 
 ## 8. What this document does not cover
 
-1. **The statements of HLR and LLR requirements.** None is written (X-7).
+1. **The independence of the HLR and LLR statements.** HLR statements exist but were derived from code. No LLR is written.
 2. **System requirements.** `SYS-TIM-0001 .. 0003` and `SYS-SAF-0001` are cited, not stated.
 3. **Allocation to partitions and to hardware.** That is the compliance matrix's job.
 4. **Safety requirements derived from the FHA.** `FHA.md` produces failure conditions, not requirements. Deriving safety requirements from each `FC-xx` is a later step.
@@ -178,3 +178,4 @@ To list every requirement ID cited anywhere, with a count (a plain search finds 
 | :-: | :--- |
 | 1 | First version, written before the harvest: ranges partly assumed, statements marked "not seen". |
 | 2 | Rebuilt from the harvest and the checker output. **Section 3** now lists real ranges and the files that cite them (CTL 0001 to 0034, NUM with the uncited 0007 to 0009, BRG, SYS, SUB, TIM, SAF), and says "not written" where revision 1 said "not seen". **Rule I-7** added (the first token is the level). **I-6** now says the checker expands ranges. **Section 4**: states changed from "written" to `verified` for the boot requirements that were tested (note 1), with the fake-verifier and ground-session limits stated; the `SECR-ARC-0001` evidence now names the memory-map review as the missing verification and says the gateway tests are not linked to it; `SECR-TARA-0003` points to `SECR-BOOT-0008`; `SECR-PLAN-0004` says the repository scan is not done; the gateway rows say the numbers are not recorded. **Section 5**: X-1 and X-5 resolved, X-6 to X-8 added. **Section 5.1**: the evidence that already exists is listed for each proposal. **Section 6** now holds answers instead of questions. **Section 7** adds the trace checker commands. |
+| 3 | `HLR-*` and `SYS-*` statements now live in `HLR/HLR_*.md`, so section 3 says "written in" for every area and X-7 changes state. The checker result is marked not recorded, with the expected count stated as a prediction. SUB confirmed by `fsac.adc`. Section 4 and 5.1 unchanged. |

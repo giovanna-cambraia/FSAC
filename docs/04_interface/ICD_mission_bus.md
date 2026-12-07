@@ -10,7 +10,7 @@
 | Tested by | `software/hal_c/tests/test_gw_1553.c` |
 | Requirements | `SECR-GW-0001`, `SECR-GW-0002`, `SECR-ARC-0001`, `SECR-ARC-0002`, `SECR-TARA-0004`. Further gateway rules proposed in `requirements_index.md`, section 5.1, are not adopted yet. |
 | Threats covered | T-01 to T-07 (`TARA.md`) |
-| Status | **Illustrative placeholder table.** The message set in section 4 is invented to exercise the parser. It is to be replaced by the real message set when the `mil1553` project is linked. The *rules* (sections 1 to 3 and 5 to 7) do not depend on the table contents. The gateway is implemented and the owner reports its tests passing; the number of checks is not yet recorded here (open item OI-6). |
+| Status | **Illustrative placeholder table.** The message set in section 4 is invented to exercise the parser. It is to be replaced by the real message set when the `mil1553` project is linked. The *rules* (sections 1 to 3 and 5 to 7) do not depend on the table contents. The gateway is implemented and its test file passes (4822 checks, 0 failed, commit `4e2a17b`); open item OI-6 is closed. |
 
 ## 1. Purpose
 
@@ -159,7 +159,7 @@ The output record is a fixed-size structure, copied by value. It holds the messa
 
 ## 8. Verification
 
-Each row names the group of `software/hal_c/tests/test_gw_1553.c` that checks it. The owner reports that the test passes; the number of checks is not recorded here yet (OI-6).
+Each row names the group of `software/hal_c/tests/test_gw_1553.c` that checks it. The file passes: 4822 checks, 0 failed (commit `4e2a17b`). Line, branch and call coverage of `fsac_gw_1553.c` is 100 percent (141 lines, 112 branches, 19 calls). No sanitizer run.
 
 | Check | Threat | Expected result | Test group |
 | :--- | :-: | :--- | :-: |
@@ -192,7 +192,7 @@ The last row cannot be tested inside the gateway, because the gateway has no acc
 | OI-3 | Decide whether mode commands (broadcast) are needed | aircraft integration |
 | OI-4 | AFDX gateway, if the mission network uses it | later, own table and own parser (`security_architecture.md`, section 9) |
 | OI-5 | Link message IDs and the proposed gateway rules to real requirement IDs | `docs/03_requirements/` |
-| OI-6 | Record the number of checks of `test_gw_1553` and the compiler version | the owner's next run |
+| OI-6 | Record the number of checks of `test_gw_1553` and the compiler version | **closed**: 4822 checks, 0 failed, commit `4e2a17b` |
 | OI-7 | The claim "never writes outside the output buffer" (`SECR-GW-0002`) needs a run of groups G-05 and G-13 under a memory sanitizer (`-fsanitize=address,undefined`); a normal run does not show it | a Linux or WSL run |
 | OI-8 | Match the frame format of section 3.1 to the real bus driver | linking the `mil1553` project |
 
