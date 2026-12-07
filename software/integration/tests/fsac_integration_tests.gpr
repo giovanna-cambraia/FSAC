@@ -1,0 +1,43 @@
+--  ===========================================================================
+--  File    : software/integration/tests/fsac_integration_tests.gpr
+--  Purpose : Builds the two integration tests with one command
+--
+--  HOW TO USE (from software/integration/tests/)
+--      gprbuild -P fsac_integration_tests.gpr
+--      ./test_chain
+--      ./test_gateway_isolation
+--
+--  WHY IT LISTS SOURCE FOLDERS INSTEAD OF "with"-ING fsac_core.gpr
+--    Same reason as the bridge tests: these programs use Ada.Text_IO, which
+--    fsac.adc forbids in flight code. The units under test are compiled here
+--    without the restriction file. The flight configuration is checked by
+--    building fsac_core.gpr.
+
+project Fsac_Integration_Tests is
+
+   for Languages use ("Ada", "C");
+
+   for Source_Dirs use
+     (".",
+      "../../core_spark/src",
+      "../../core_spark/src/types",
+      "../../core_spark/src/math",
+      "../../core_spark/src/params",
+      "../../core_spark/src/control",
+      "../../core_spark/src/signal_mgmt",
+      "../../core_spark/src/modes",
+      "../../hal_c/src/mission_gateway");
+
+   for Object_Dir use "../../../build/integration_tests_obj";
+   for Exec_Dir   use ".";
+   for Main       use ("test_chain.adb", "test_gateway_isolation.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2012", "-gnata", "-gnato", "-g", "-O0");
+      for Default_Switches ("C") use
+        ("-std=c11", "-Wall", "-Wextra", "-g", "-O0",
+         "-I" & Project'Project_Dir & "../../hal_c/include");
+   end Compiler;
+
+end Fsac_Integration_Tests;
