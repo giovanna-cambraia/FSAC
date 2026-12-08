@@ -114,3 +114,8 @@ HLR-CTL-0034 | proof | software/core_spark/src/control/fsac-control-pitch_rate_d
 HLR-CTL-0034 | test | software/core_spark/tests/test_core.adb#D-05a Rebase clamps integrator
 HLR-CTL-0034 | test | software/core_spark/tests/test_core.adb#D-05b Rebase clamps last command
 HLR-CTL-0034 | test | software/core_spark/tests/test_core.adb#D-05c Rebase keeps the hold counter
+HLR-CTL-0023 | test | software/integration/tests/test_chain.adb#CH-03b command within the Out_Limit of the mode in force
+HLR-CTL-0033 | test | software/integration/tests/test_chain.adb#CH-01a Kq after Make_Params at 5 kPa
+HLR-CTL-0033 | test | software/integration/tests/test_chain.adb#CH-01c the fixed limits pass through Make_Params
+HLR-CTL-0034 | test | software/integration/tests/test_chain.adb#CH-03a state consistent with the scaled set
+HLR-CTL-0034 | test | software/integration/tests/test_chain.adb#CH-03e at a mode change the step is at most the Rebase clamp plus

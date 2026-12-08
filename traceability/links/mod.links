@@ -110,3 +110,7 @@ HLR-MOD-0015 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-09d Dire
 HLR-MOD-0015 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-09e the floors keep a tiny set valid
 HLR-MOD-0016 | proof | software/core_spark/src/modes/fsac-modes.ads#PRECONDITION: the profile must be Active
 HLR-MOD-0016 | test | software/core_spark/tests/test_signal_mgmt.adb#MD-10 Scaled_Params refuses the Fail_Passive profile
+HLR-MOD-0014 | test | software/integration/tests/test_chain.adb#CH-02c no gain and no limit grows as the mode worsens
+HLR-MOD-0015 | test | software/integration/tests/test_chain.adb#CH-01f Degraded_2 scales the scheduled set
+HLR-MOD-0015 | test | software/integration/tests/test_chain.adb#CH-01g Direct scales the scheduled set
+HLR-MOD-0015 | test | software/integration/tests/test_chain.adb#CH-02b every set of the chain is valid at every pressure

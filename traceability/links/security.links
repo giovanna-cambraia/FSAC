@@ -120,4 +120,8 @@ SECR-PLAN-0002 | inspection | docs/05_security/PSecAC.md#What counts as evidence
 #                 Not done. The rule is stated in secure_boot.md, K-1, but a
 #                 statement of a rule is not evidence that it holds.
 # Proposed IDs    SECR-GW-0003 .. 0007 and SECR-BOOT-0009 are not defined yet,
-#                 so nothing is linked to them.
+#                 so nothing is linked to them.SECR-ARC-0002 | test | software/integration/tests/test_gateway_isolation.adb#GI-01 command trace identical with and without the gateway
+SECR-ARC-0002 | test | software/integration/tests/test_gateway_isolation.adb#GI-05 every call moved one counter
+SECR-TARA-0004 | test | software/integration/tests/test_gateway_isolation.adb#GI-01 command trace identical with and without the gateway
+SECR-TARA-0004 | test | software/integration/tests/test_gateway_isolation.adb#GI-02 final mode identical
+SECR-TARA-0004 | test | software/integration/tests/test_gateway_isolation.adb#GI-04 first Fail_Passive frame identical

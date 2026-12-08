@@ -216,7 +216,7 @@ procedure Test_Gateway_Isolation is
       FP_Alone, FP_Gw : Natural;
 
       Calls, Total, Popped : Unsigned_32;
-      Others : Unsigned_32;
+      Other_Rej : Unsigned_32;
    begin
       Gw_Bad_Status := 0;
       Campaign (Fault_From, Blackout_From, False, Alone, M_Alone, F3_Alone, FP_Alone);
@@ -243,10 +243,10 @@ procedure Test_Gateway_Isolation is
       Check ("GI-06 the traffic included accepted receives and accepted transmits, " & Tag,
              C_Gw_Counter (0) > 0 and then C_Gw_Counter (1) > 0);
 
-      Others := C_Gw_Counter (2) + C_Gw_Counter (3) + C_Gw_Counter (4)
+      Other_Rej := C_Gw_Counter (2) + C_Gw_Counter (3) + C_Gw_Counter (4)
                 + C_Gw_Counter (5) + C_Gw_Counter (6) + C_Gw_Counter (7);
       Check ("GI-07 the traffic included rate-limited and other rejected frames, " & Tag,
-             C_Gw_Counter (8) > 0 and then Others > 0);
+             C_Gw_Counter (8) > 0 and then Other_Rej > 0);
 
       Check ("GI-08 every gateway status was a defined outcome, " & Tag,
              Gw_Bad_Status = 0);
@@ -255,7 +255,7 @@ procedure Test_Gateway_Isolation is
                 & ", accepted rx" & Count_Image (C_Gw_Counter (0))
                 & ", accepted tx" & Count_Image (C_Gw_Counter (1))
                 & ", rate" & Count_Image (C_Gw_Counter (8))
-                & ", other rejections" & Count_Image (Others)
+                & ", other rejections" & Count_Image (Other_Rej)
                 & ", final mode " & MD.Mode'Image (M_Gw)
                 & ", first Fail_Passive frame" & Natural'Image (FP_Gw));
    end Run_Scenario;
