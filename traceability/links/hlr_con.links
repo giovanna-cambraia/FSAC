@@ -1,0 +1,53 @@
+# ===========================================================================
+# FSAC - Flight Stability Augmentation Computer
+# ===========================================================================
+# File        : traceability/links/hlr_con.links
+# Module      : Trace links for the HLR-CON requirements (LRU consensus)
+# Language    : Link file read by traceability/trace_check.py
+# Requirements: HLR-CON-0001 .. HLR-CON-0008
+#               (docs/03_requirements/HLR/HLR_CON.md, revision 1)
+#
+# WHAT A PROOF LINK CLAIMS
+#   That the contract written at the anchor is part of the postcondition that
+#   GNATprove proved (236 checks, all proved, includes fsac-consensus). The
+#   summary gives counts, not clause names (HLR_CON.md, note 1).
+#
+# WHAT A TEST LINK CLAIMS
+#   That the check exists in test_consensus.adb and the file passed
+#   (38 passed, 0 failed).
+#
+# NOT LINKED ON PURPOSE
+#   HLR-CON-0004, 0005  No proof link: the miscompare rule has no contract
+#                       clause (note 3).
+#   HLR-CON-0008        The ground-only part is not enforced.
+# ===========================================================================
+
+HLR-CON-0001 | proof | software/core_spark/src/consensus/fsac-consensus.ads#K1: a Failed LRU stays Failed
+HLR-CON-0001 | inspection | software/core_spark/src/consensus/fsac-consensus.ads#type Lru_Health is (Healthy, Failed);
+HLR-CON-0001 | test | software/core_spark/tests/test_consensus.adb#CS-04d Failed is not undone by fresh reports
+HLR-CON-0001 | test | software/core_spark/tests/test_consensus.adb#CS-07b a Failed LRU stays Failed
+HLR-CON-0002 | proof | software/core_spark/src/consensus/fsac-consensus.ads#K4: a long silence ends in Failed
+HLR-CON-0002 | test | software/core_spark/tests/test_consensus.adb#CS-04a three silent frames: counter 3, still three healthy
+HLR-CON-0002 | test | software/core_spark/tests/test_consensus.adb#CS-04b the fourth silent frame fails the LRU
+HLR-CON-0002 | test | software/core_spark/tests/test_consensus.adb#CS-07d a long silence always ends in Failed
+HLR-CON-0003 | proof | software/core_spark/src/consensus/fsac-consensus.ads#K2: the silence counters
+HLR-CON-0003 | test | software/core_spark/tests/test_consensus.adb#CS-04f a fresh report resets the silence counter
+HLR-CON-0003 | test | software/core_spark/tests/test_consensus.adb#CS-04h the silence counter saturates at 24
+HLR-CON-0003 | test | software/core_spark/tests/test_consensus.adb#CS-07e counters stay within 24
+HLR-CON-0004 | impl | software/core_spark/src/consensus/fsac-consensus.adb#Has_Reference : constant Boolean := All_Fresh and then All_Healthy;
+HLR-CON-0004 | test | software/core_spark/tests/test_consensus.adb#CS-02a a difference of exactly the threshold does not differ
+HLR-CON-0004 | test | software/core_spark/tests/test_consensus.adb#CS-02b one above the threshold differs
+HLR-CON-0004 | test | software/core_spark/tests/test_consensus.adb#CS-05b the eighth divergent frame fails the LRU
+HLR-CON-0004 | test | software/core_spark/tests/test_consensus.adb#CS-05e one bad frame is forgotten
+HLR-CON-0004 | test | software/core_spark/tests/test_consensus.adb#CS-05f a difference of exactly the threshold is never latched
+HLR-CON-0004 | test | software/core_spark/tests/test_consensus.adb#CS-05i a low outlier is found
+HLR-CON-0005 | test | software/core_spark/tests/test_consensus.adb#CS-05g two healthy LRUs that disagree are both kept
+HLR-CON-0005 | test | software/core_spark/tests/test_consensus.adb#CS-05h and the divergence counters stay at zero
+HLR-CON-0005 | test | software/core_spark/tests/test_consensus.adb#CS-05k a frame without reference restarts the count
+HLR-CON-0006 | proof | software/core_spark/src/consensus/fsac-consensus.ads#K3: the number of healthy LRUs never increases
+HLR-CON-0006 | test | software/core_spark/tests/test_consensus.adb#CS-01b one failed
+HLR-CON-0006 | test | software/core_spark/tests/test_consensus.adb#CS-07a the number of healthy LRUs never increases
+HLR-CON-0007 | analysis | software/core_spark/src/consensus/fsac-consensus.ads#A latched LRU failure must not arrive after the passive reversion
+HLR-CON-0007 | analysis | software/core_spark/src/consensus/fsac-consensus.ads#Healthy_Count is written out for three LRUs
+HLR-CON-0008 | proof | software/core_spark/src/consensus/fsac-consensus.ads#procedure Reset (State : out Consensus_State)
+HLR-CON-0008 | test | software/core_spark/tests/test_consensus.adb#CS-06 Reset returns to the initial state
