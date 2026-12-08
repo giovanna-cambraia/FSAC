@@ -62,6 +62,7 @@ project Fsac_Core is
       "src/control",
       "src/allocation",
       "src/modes",
+      "src/consensus",
       "../platform_bridge");
 
       for Object_Dir use "../../build/core_spark/obj/" & Profile;
