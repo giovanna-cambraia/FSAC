@@ -1,0 +1,59 @@
+# ===========================================================================
+# FSAC - Flight Stability Augmentation Computer
+# ===========================================================================
+# File        : traceability/links/hlr_act.links
+# Module      : Trace links for the HLR-ACT requirements (actuator side)
+# Language    : Link file read by traceability/trace_check.py
+# Requirements: HLR-ACT-0001 .. HLR-ACT-0008
+#               (docs/03_requirements/HLR/HLR_ACT.md, revision 1)
+#
+# WHAT A PROOF LINK CLAIMS
+#   That the contract written at the anchor is part of the postcondition that
+#   GNATprove proved (265 checks, all proved, includes fsac-actuator). The
+#   summary gives counts, not clause names (HLR_ACT.md, note 2).
+#
+# WHAT A TEST LINK CLAIMS
+#   That the check exists in test_actuator.adb and the file passed
+#   (59 passed, 0 failed).
+#
+# NOT LINKED ON PURPOSE
+#   HLR-ACT-0004  No proof link: the two-source and one-source values have no
+#                 contract clause (note 3).
+#   Monitor_Reset No ID left (HLR_ACT.md, section 5).
+# ===========================================================================
+
+HLR-ACT-0001 | inspection | software/core_spark/src/actuator/fsac-actuator.ads#function Usable
+HLR-ACT-0001 | test | software/core_spark/tests/test_actuator.adb#AC-01a a healthy LRU with a fresh report is usable
+HLR-ACT-0001 | test | software/core_spark/tests/test_actuator.adb#AC-01b a failed LRU is not usable
+HLR-ACT-0001 | test | software/core_spark/tests/test_actuator.adb#AC-01g one failed and one stale
+HLR-ACT-0002 | proof | software/core_spark/src/actuator/fsac-actuator.ads#A1: the sources are counted exactly
+HLR-ACT-0002 | impl | software/core_spark/src/actuator/fsac-actuator.adb#return (Valid => False, Sources => 0, Cmd => 0);
+HLR-ACT-0002 | test | software/core_spark/tests/test_actuator.adb#AC-02k all failed: no valid command, command 0
+HLR-ACT-0002 | test | software/core_spark/tests/test_actuator.adb#AC-02l all stale: no valid command, command 0
+HLR-ACT-0002 | test | software/core_spark/tests/test_actuator.adb#AC-10a the source count and validity equal the model
+HLR-ACT-0003 | proof | software/core_spark/src/actuator/fsac-actuator.ads#A2: with three sources the vote is the median
+HLR-ACT-0003 | test | software/core_spark/tests/test_actuator.adb#AC-02a three usable: the median
+HLR-ACT-0003 | test | software/core_spark/tests/test_actuator.adb#AC-02b the median does not depend on the order
+HLR-ACT-0004 | test | software/core_spark/tests/test_actuator.adb#AC-02c LRU 1 stale: its command is ignored
+HLR-ACT-0004 | test | software/core_spark/tests/test_actuator.adb#AC-02f the midpoint truncates toward zero on the negative side
+HLR-ACT-0004 | test | software/core_spark/tests/test_actuator.adb#AC-02g the midpoint truncates toward zero on the positive side
+HLR-ACT-0004 | test | software/core_spark/tests/test_actuator.adb#AC-02h only LRU 1 usable
+HLR-ACT-0004 | test | software/core_spark/tests/test_actuator.adb#AC-10b the voted command equals the model
+HLR-ACT-0005 | inspection | software/core_spark/src/actuator/fsac-actuator.ads#function Drives
+HLR-ACT-0005 | test | software/core_spark/tests/test_actuator.adb#AC-03a a healthy LRU drives
+HLR-ACT-0005 | test | software/core_spark/tests/test_actuator.adb#AC-03b a failed LRU is fail-silent
+HLR-ACT-0005 | test | software/core_spark/tests/test_actuator.adb#AC-07c the LRU stops driving at frame 9
+HLR-ACT-0006 | proof | software/core_spark/src/actuator/fsac-actuator.ads#A3: the tracking counter
+HLR-ACT-0006 | test | software/core_spark/tests/test_actuator.adb#AC-04a a difference of exactly the threshold is not bad
+HLR-ACT-0006 | test | software/core_spark/tests/test_actuator.adb#AC-04b one above the threshold is bad
+HLR-ACT-0006 | test | software/core_spark/tests/test_actuator.adb#AC-04e invalid feedback is bad even when it equals the command
+HLR-ACT-0006 | test | software/core_spark/tests/test_actuator.adb#AC-05h the counter saturates at 24
+HLR-ACT-0006 | test | software/core_spark/tests/test_actuator.adb#AC-11b the tracking counter equals the model on every frame
+HLR-ACT-0007 | proof | software/core_spark/src/actuator/fsac-actuator.ads#A4: Degraded is latched
+HLR-ACT-0007 | test | software/core_spark/tests/test_actuator.adb#AC-05b the tenth bad frame latches Degraded
+HLR-ACT-0007 | test | software/core_spark/tests/test_actuator.adb#AC-05c good frames do not clear Degraded
+HLR-ACT-0007 | test | software/core_spark/tests/test_actuator.adb#AC-05f a hardware fault latches at once
+HLR-ACT-0007 | test | software/core_spark/tests/test_actuator.adb#AC-06a the stuck surface is latched at frame 13
+HLR-ACT-0007 | test | software/core_spark/tests/test_actuator.adb#AC-09a the flag latches Degraded in the frame it appears
+HLR-ACT-0007 | test | software/core_spark/tests/test_actuator.adb#AC-11a Degraded equals the model on every frame
+HLR-ACT-0008 | analysis | software/core_spark/src/actuator/fsac-actuator.ads#A latched actuator fault must not arrive after the passive reversion
