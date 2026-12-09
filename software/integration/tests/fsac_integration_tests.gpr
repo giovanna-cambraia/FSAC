@@ -26,11 +26,12 @@ project Fsac_Integration_Tests is
       "../../core_spark/src/control",
       "../../core_spark/src/signal_mgmt",
       "../../core_spark/src/modes",
+      "../../core_spark/src/consensus",
       "../../hal_c/src/mission_gateway");
 
    for Object_Dir use "../../../build/integration_tests_obj";
    for Exec_Dir   use ".";
-   for Main       use ("test_chain.adb", "test_gateway_isolation.adb");
+   for Main       use ("test_chain.adb", "test_gateway_isolation.adb", "test_consensus_modes.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use
