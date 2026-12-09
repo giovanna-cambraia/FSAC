@@ -9,12 +9,12 @@
 #
 # WHAT A PROOF LINK CLAIMS
 #   That the contract written at the anchor is part of the postcondition that
-#   GNATprove proved (236 checks, all proved, includes fsac-consensus). The
+#   GNATprove proved (242 checks, all proved, includes fsac-consensus). The
 #   summary gives counts, not clause names (HLR_CON.md, note 1).
 #
 # WHAT A TEST LINK CLAIMS
 #   That the check exists in test_consensus.adb and the file passed
-#   (38 passed, 0 failed).
+#   (46 passed, 0 failed).
 #
 # NOT LINKED ON PURPOSE
 #   HLR-CON-0004, 0005  No proof link: the miscompare rule has no contract
@@ -55,3 +55,11 @@ HLR-CON-0008 | test | software/core_spark/tests/test_consensus.adb#CS-06 Reset r
 HLR-CON-0002 | test | software/integration/tests/test_consensus_modes.adb#CI-02 first frame out of Normal
 HLR-CON-0004 | test | software/integration/tests/test_consensus_modes.adb#CI-02 first frame out of Normal
 HLR-CON-0006 | test | software/integration/tests/test_consensus_modes.adb#CI-01 healthy LRUs at the end
+
+HLR-CON-0004 | proof | software/core_spark/src/consensus/fsac-consensus.ads#The middle of three commands
+HLR-CON-0004 | test | software/core_spark/tests/test_consensus.adb#CS-08a all 343 triples give the middle value
+HLR-CON-0004 | test | software/core_spark/tests/test_consensus.adb#CS-08b the result does not depend on the order of the arguments
+HLR-CON-0004 | test | software/core_spark/tests/test_consensus.adb#CS-09a the health of every LRU equals the model on every frame
+HLR-CON-0004 | test | software/core_spark/tests/test_consensus.adb#CS-09d the runs latched LRUs by miscompare
+HLR-CON-0005 | test | software/core_spark/tests/test_consensus.adb#CS-09b the silence and divergence counters equal the model
+HLR-CON-0002 | test | software/core_spark/tests/test_consensus.adb#CS-09c the runs latched LRUs by silence
