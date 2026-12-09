@@ -51,3 +51,7 @@ HLR-CON-0007 | analysis | software/core_spark/src/consensus/fsac-consensus.ads#A
 HLR-CON-0007 | analysis | software/core_spark/src/consensus/fsac-consensus.ads#Healthy_Count is written out for three LRUs
 HLR-CON-0008 | proof | software/core_spark/src/consensus/fsac-consensus.ads#procedure Reset (State : out Consensus_State)
 HLR-CON-0008 | test | software/core_spark/tests/test_consensus.adb#CS-06 Reset returns to the initial state
+
+HLR-CON-0002 | test | software/integration/tests/test_consensus_modes.adb#CI-02 first frame out of Normal
+HLR-CON-0004 | test | software/integration/tests/test_consensus_modes.adb#CI-02 first frame out of Normal
+HLR-CON-0006 | test | software/integration/tests/test_consensus_modes.adb#CI-01 healthy LRUs at the end

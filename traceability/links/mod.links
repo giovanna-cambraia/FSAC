@@ -114,3 +114,7 @@ HLR-MOD-0014 | test | software/integration/tests/test_chain.adb#CH-02c no gain a
 HLR-MOD-0015 | test | software/integration/tests/test_chain.adb#CH-01f Degraded_2 scales the scheduled set
 HLR-MOD-0015 | test | software/integration/tests/test_chain.adb#CH-01g Direct scales the scheduled set
 HLR-MOD-0015 | test | software/integration/tests/test_chain.adb#CH-02b every set of the chain is valid at every pressure
+
+HLR-MOD-0003 | test | software/integration/tests/test_consensus_modes.adb#CI-08 all LRUs silent: the command is held
+HLR-MOD-0004 | test | software/integration/tests/test_consensus_modes.adb#CI-05 first frame in Direct or worse
+HLR-MOD-0006 | test | software/integration/tests/test_consensus_modes.adb#CI-03 final mode

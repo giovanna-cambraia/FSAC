@@ -5,7 +5,7 @@
 --  Unit        : Test_Consensus_Modes (main program, host only)
 --  Language    : Ada 2012
 --  Purpose     : Integration test: LRU consensus -> mode logic -> damper
---  Requirements: HLR-CON-0006, HLR-MOD-0004, HLR-MOD-0006, HLR-MOD-0011
+--  Requirements: HLR-CON-0006, HLR-MOD-0003, HLR-MOD-0004, HLR-MOD-0006
 
 --  PURPOSE
    -- until this file every campaign passed Healthy_Lrus => 3. Here the number comes from Fsac.Consensus.Healthy_Count.
