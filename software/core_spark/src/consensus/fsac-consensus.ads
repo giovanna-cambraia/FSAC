@@ -102,6 +102,23 @@ is
      with Global => null;
    --  True when two commands are further apart than the threshold
 
+   function Median (A, B, C : Surface_Cmd) return Surface_Cmd
+     with
+       Global => null,
+       Post   =>
+         (Median'Result = A or else Median'Result = B
+          or else Median'Result = C)
+         and then
+           (if A <= Median'Result then 1 else 0)
+           + (if B <= Median'Result then 1 else 0)
+           + (if C <= Median'Result then 1 else 0) >= 2
+         and then
+           (if A >= Median'Result then 1 else 0)
+           + (if B >= Median'Result then 1 else 0)
+           + (if C >= Median'Result then 1 else 0) >= 2;
+   --  The middle of three commands: one of them, with at least two of the
+   --  three at or below it and at least two at or above it
+
    procedure Update
      (State   : in out Consensus_State;
       Reports : Report_Set)

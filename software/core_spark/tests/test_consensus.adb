@@ -278,6 +278,178 @@ procedure Test_Consensus is
       Check ("CS-07e counters stay within 24", Bound_OK);
    end Test_Random;
 
+   --  CS-08 Median: every triple of a grid, against an independent formulation
+   procedure Test_Median is
+      Vals : constant array (1 .. 7) of Surface_Cmd :=
+        (Surface_Cmd'First, -9_000, -3_277, 0, 3_277, 9_000,
+         Surface_Cmd'Last);
+
+      function Expected (A, B, C : Surface_Cmd) return Surface_Cmd is
+        (if (A <= B and then B <= C) or else (C <= B and then B <= A) then B
+         elsif (B <= A and then A <= C) or else (C <= A and then A <= B) then A
+         else C);
+
+      Exact_OK : Boolean := True;
+      Perm_OK  : Boolean := True;
+      M        : Surface_Cmd;
+   begin
+      for I in Vals'Range loop
+         for J in Vals'Range loop
+            for K in Vals'Range loop
+               M := CS.Median (Vals (I), Vals (J), Vals (K));
+               if M /= Expected (Vals (I), Vals (J), Vals (K)) then
+                  Exact_OK := False;
+               end if;
+               if CS.Median (Vals (I), Vals (K), Vals (J)) /= M
+                 or else CS.Median (Vals (J), Vals (I), Vals (K)) /= M
+                 or else CS.Median (Vals (J), Vals (K), Vals (I)) /= M
+                 or else CS.Median (Vals (K), Vals (I), Vals (J)) /= M
+                 or else CS.Median (Vals (K), Vals (J), Vals (I)) /= M
+               then
+                  Perm_OK := False;
+               end if;
+            end loop;
+         end loop;
+      end loop;
+
+      Check ("CS-08a all 343 triples give the middle value", Exact_OK);
+      Check ("CS-08b the result does not depend on the order of the arguments",
+             Perm_OK);
+      Check ("CS-08c low, high and zero give zero",
+             CS.Median (Surface_Cmd'First, Surface_Cmd'Last, 0) = 0);
+      Check ("CS-08d two high and one low give the high value",
+             CS.Median (Surface_Cmd'Last, Surface_Cmd'Last, Surface_Cmd'First)
+             = Surface_Cmd'Last);
+   end Test_Median;
+
+   --  CS-09 an independent model of the whole rule, compared frame by frame
+   procedure Test_Model is
+      type Bool3 is array (CS.Lru_Id) of Boolean;
+      type Nat3  is array (CS.Lru_Id) of Natural;
+      type Int3  is array (CS.Lru_Id) of Integer;
+
+      M_Failed : Bool3 := (others => False);
+      M_Silent : Nat3  := (others => 0);
+      M_Div    : Nat3  := (others => 0);
+
+      procedure M_Reset is
+      begin
+         M_Failed := (others => False);
+         M_Silent := (others => 0);
+         M_Div    := (others => 0);
+      end M_Reset;
+
+      --  The rule of ADR-001, written again with plain integers and a sort of
+      --  three values. The limits are the placeholders: silence 4, divergence 8,
+      --  threshold 3277, counters saturate at 24
+      procedure M_Update (Fresh : Bool3; Cmd : Int3) is
+         A   : Integer := Cmd (1);
+         B   : Integer := Cmd (2);
+         C   : Integer := Cmd (3);
+         T   : Integer;
+         Med : Integer;
+         Ref : Boolean;
+      begin
+         if A > B then T := A; A := B; B := T; end if;
+         if B > C then T := B; B := C; C := T; end if;
+         if A > B then T := A; A := B; B := T; end if;
+         Med := B;
+
+         Ref := Fresh (1) and then Fresh (2) and then Fresh (3)
+                and then not M_Failed (1) and then not M_Failed (2)
+                and then not M_Failed (3);
+
+         for I in CS.Lru_Id loop
+            if Fresh (I) then
+               M_Silent (I) := 0;
+            else
+               M_Silent (I) := Natural'Min (M_Silent (I) + 1, 24);
+            end if;
+
+            if Ref and then abs (Cmd (I) - Med) > 3_277 then
+               M_Div (I) := Natural'Min (M_Div (I) + 1, 24);
+            else
+               M_Div (I) := 0;
+            end if;
+
+            if M_Silent (I) >= 4 or else M_Div (I) >= 8 then
+               M_Failed (I) := True;
+            end if;
+         end loop;
+      end M_Update;
+
+      Offs      : Int3;
+      Dead_From : Nat3;
+      Health_OK : Boolean := True;
+      Count_OK  : Boolean := True;
+      Sil_Latch : Natural := 0;
+      Div_Latch : Natural := 0;
+      Old       : CS.Consensus_State;
+      F         : Bool3;
+      C         : Int3;
+      R         : CS.Report_Set;
+      Den       : Positive;
+   begin
+      for Run in 1 .. 300 loop
+         CS.Reset (S);
+         M_Reset;
+
+         --  each run: a fixed offset per LRU (some near the threshold), an
+         --  optional frame from which an LRU goes silent, and random glitches
+         for I in CS.Lru_Id loop
+            Offs (I) := (case Random_Below (8) is
+                           when 0 => 3_277,
+                           when 1 => 3_278,
+                           when 2 => 5_000,
+                           when 3 => -3_277,
+                           when 4 => -3_278,
+                           when 5 => -5_000,
+                           when others => 0);
+            Dead_From (I) := (if Random_Below (4) = 0
+                              then 1 + Random_Below (50) else 0);
+         end loop;
+         Den := 8 + Random_Below (40);
+
+         for K in 1 .. 60 loop
+            for I in CS.Lru_Id loop
+               F (I) := not (Dead_From (I) /= 0 and then K >= Dead_From (I))
+                        and then Random_Below (Den) /= 0;
+               C (I) := 1_000 + (if Random_Below (10) = 0 then 0 else Offs (I));
+               R (I) := (Fresh => F (I), Cmd => Surface_Cmd (C (I)));
+            end loop;
+
+            Old := S;
+            CS.Update (S, R);
+            M_Update (F, C);
+
+            for I in CS.Lru_Id loop
+               if (S.Health (I) = CS.Failed) /= M_Failed (I) then
+                  Health_OK := False;
+               end if;
+               if S.Silent (I) /= M_Silent (I) or else S.Diverged (I) /= M_Div (I) then
+                  Count_OK := False;
+               end if;
+               if Old.Health (I) = CS.Healthy and then S.Health (I) = CS.Failed then
+                  if S.Silent (I) >= CS.Silent_Limit then
+                     Sil_Latch := Sil_Latch + 1;
+                  elsif S.Diverged (I) >= CS.Diverge_Limit then
+                     Div_Latch := Div_Latch + 1;
+                  end if;
+               end if;
+            end loop;
+         end loop;
+      end loop;
+
+      Check ("CS-09a the health of every LRU equals the model on every frame",
+             Health_OK);
+      Check ("CS-09b the silence and divergence counters equal the model", Count_OK);
+      Check ("CS-09c the runs latched LRUs by silence", Sil_Latch > 0);
+      Check ("CS-09d the runs latched LRUs by miscompare", Div_Latch > 0);
+
+      Put_Line ("  model runs: latched by silence" & Natural'Image (Sil_Latch)
+                & ", by miscompare" & Natural'Image (Div_Latch));
+   end Test_Model;
+
 begin
    Put_Line ("FSAC consensus tests");
 
@@ -288,6 +460,8 @@ begin
    Test_Miscompare;
    Test_Reset;
    Test_Random;
+   Test_Median;
+   Test_Model;
 
    New_Line;
    Put_Line ("passed:" & Natural'Image (Passed));
