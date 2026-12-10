@@ -3,97 +3,100 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/07_cert_data/verification_campaign.md` |
-| Revision | 1 |
-| Purpose | What is run, the exact command, the expected result, and the record of the last run (SECR-PLAN-0003) |
+| Revision | 2 |
+| Purpose | What is run, the exact command, the expected result, and the record of a run, with the commit and the tool versions |
 | Platform | Windows, Git Bash (MINGW64), work machine, repo at `~/projetos-dv/FSAC` |
-| Status | **A record of runs on the owner's machine. Not a certification record.** No run here is independent. |
+| Status | **A record of runs on the owner's machine. Not a certification record.** No run is independent |
 
 ## 1. Rules
 
 1. A result belongs to the commit it was run on. A result from another commit does not count.
-2. Every command starts from the repository root unless it says otherwise.
-3. "Expected" is the number recorded in the last run. A different number is a finding, not a reason to edit the test (the G-06 case, section 5).
-4. A test passing shows only that the checks written passed. It does not show the checks are enough.
-5. Generated files (`*.exe`, `*.o`, `*.ali`, `*.gcov`, `trace_matrix.csv`) are not committed.
+2. The whole campaign is run by one script, `verification/run_campaign.sh`. The record of a baseline is the output of **one** run of that script at the tagged commit, not a collection of runs from different days.
+3. "Expected" is the number recorded in the last good run. A different number is a finding, not a reason to edit a test (the G-06 case, section 5). When a requirement, a test or a unit is added, the expected values at the top of the script change in the same commit.
+4. A passing test shows only that the checks written passed. It does not show that the checks are enough.
+5. Generated files (executables, objects, coverage files, `trace_matrix.csv`, `build/`) are not committed.
+6. The script prints one line per run and a record block (commit, tree state, tool versions). It exits with a non-zero code if any run differs from its expected value.
 
-## 2. Tool versions
+## 2. Campaign
 
-| Tool | Version |
-| :--- | :--- |
-| gcc (default in the shell, Alire) | GNAT-FSF-builds 16.1.0 |
-| gcc (`/c/mingw64/bin/gcc`) | MinGW-W64 15.2.0. Used only for the gateway cross-check |
-| gnatmake | from the Alire toolchain; version not printed separately |
-| GNATprove | FSF 16.1.0 |
-| GPRbuild | 26.0.0 (2026-04-15) |
-| Python | 3.12.10 |
-
-## 3. Campaign
-
-| ID | What | Command | Expected |
-| :-: | :--- | :--- | :--- |
-| V-01 | Core build, debug | `gprbuild -P software/core_spark/fsac_core.gpr -XFSAC_PROFILE=debug -f` | ends with `[Archive] libfsac_core.a`, no warning (`-gnatwe`) |
-| V-02 | Core build, release | same with `-XFSAC_PROFILE=release -f` | same |
-| V-03 | Proof | `gnatprove -P software/core_spark/fsac_core.gpr` | `Success: all checks proved (218 checks).` |
-| V-04 | Bridge test | `cd software/platform_bridge/tests`, `gprbuild -P fsac_bridge_tests.gpr`, `./test_bridge` | passed 39, failed 0 |
-| V-05 | Sensor driver | `cd software/hal_c/tests`, `gcc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -I../include -o test_sensor_ingest test_sensor_ingest.c ../src/sensor_ingest/fsac_sensor_ingest.c`, `./test_sensor_ingest` | passed 154, failed 0 |
-| V-06 | Secure boot | same flags, `-o test_secure_boot test_secure_boot.c ../src/secure_boot_loader/fsac_secure_boot.c`, `./test_secure_boot` | passed 846, failed 0 |
-| V-07 | Gateway | same flags, `-o test_gw_1553 test_gw_1553.c ../src/mission_gateway/fsac_gw_1553.c`, `./test_gw_1553` | passed 4822, failed 0, exit 0 |
-| V-08 | Gateway coverage | `gcc -std=c11 -O0 --coverage -I../include -o test_gw_cov test_gw_1553.c ../src/mission_gateway/fsac_gw_1553.c`, `./test_gw_cov`, `gcov -b -c test_gw_cov-fsac_gw_1553`, then delete the generated files | lines 100% of 141, branches 100% of 112, calls 100% of 19 |
-| V-09 | Core tests | `cd software/core_spark/tests`, `gnatmake -f -gnat2012 -gnata -gnato -o test_core test_core.adb -I../src -I../src/types -I../src/math -I../src/params -I../src/control -I../src/signal_mgmt -I../src/modes`, `./test_core` | passed 127, failed 0 |
-| V-10 | Signal and mode tests | same, `-o test_signal_mgmt test_signal_mgmt.adb`, `./test_signal_mgmt` | passed 201, failed 0 |
-| V-11 | Trace check | `python traceability/trace_check.py` (add `--csv traceability/trace_matrix.csv` for the matrix) | 182 IDs seen, 173 defined, 9 undefined, 0 errors, W-NOTEST 1 (`HLR-CTL-0012`) |
-| V-12 | Key scan, tree | `grep -rIl "BEGIN .*PRIVATE KEY" . --exclude-dir=.git --exclude-dir=build` | no output |
-| V-13 | Key scan, history | `git log --all -G"BEGIN .*PRIVATE KEY" --oneline` | no output |
-
-Notes on the commands:
-- V-09 and V-10 are built outside `fsac_core.gpr` on purpose. The test programs use `Ada.Text_IO`, which `fsac.adc` forbids.
-- `-gnata` is required for V-09 and V-10. MD-10 depends on it.
-- The boot coverage figure (100% of 121 lines, 122 branches, 38 calls) is recorded in `PSecAC.md`, section 6.1. **The command that produced it is not recorded here.** Add it when it is next run.
-- V-01 to V-03 apply the flags `-gnatwa -gnatwe -gnatVa -gnatyM120` from the project file.
-
-## 4. Record of the last run
-
-Commit: runs V-01 to V-06 and V-09 to V-11 were made at `9e9dc40`, with only documents and `ctl.links` modified. Runs V-07 and V-08 were made after the test fix, at `4e2a17b`. Between the two commits the only source change is `test_gw_1553.c` (two literals). `9d93be9` followed and changed documents and link files only.
-
-| ID | Result | Compiler or tool |
+| ID | What | Expected |
 | :-: | :--- | :--- |
-| V-01 | clean | GPRbuild 26.0.0 |
-| V-02 | clean | same |
-| V-03 | 218 checks, all proved, includes `fsac-modes` | GNATprove FSF 16.1.0 |
-| V-04 | 39 passed, 0 failed | gcc 16.1.0 |
-| V-05 | 154 passed, 0 failed | gcc 16.1.0 |
-| V-06 | 846 passed, 0 failed (fake verifier) | gcc 16.1.0 |
-| V-07 | **4822 passed, 0 failed.** First run: 4820 passed, 2 failed (section 5). Same result with both compilers | gcc 16.1.0 and MinGW 15.2.0 |
-| V-08 | lines 100% of 141, branches 100% of 112, calls 100% of 19 | gcc 16.1.0, `gcov` |
-| V-09 | 127 passed, 0 failed | gnatmake |
-| V-10 | 201 passed, 0 failed | gnatmake |
-| V-11 | 182 seen, 173 defined, 9 undefined, 8 link files, 0 errors, W-ORPHAN 0, W-NOTEST 1 | Python 3.12.10 |
-| V-12, V-13 | empty (one pattern only) | grep, git |
+| V-01 | Core build, debug profile (`gprbuild -P software/core_spark/fsac_core.gpr -XFSAC_PROFILE=debug -f`) | clean: no warning, no error (`-gnatwe`) |
+| V-02 | Core build, release profile (same, release) | clean |
+| V-03 | Proof (`gnatprove -P software/core_spark/fsac_core.gpr`) | all checks proved, 265 checks |
+| V-04 | Bridge test (`gprbuild -P fsac_bridge_tests.gpr`, `./test_bridge`) | 39 passed, 0 failed |
+| V-05 | Sensor driver, C (`test_sensor_ingest.c` with `fsac_sensor_ingest.c`) | 154 passed, 0 failed |
+| V-06 | Secure boot, C (`test_secure_boot.c` with `fsac_secure_boot.c`) | 846 passed, 0 failed |
+| V-07 | Mission gateway, C (`test_gw_1553.c` with `fsac_gw_1553.c`) | 4822 passed, 0 failed |
+| V-08 | Gateway coverage (`gcov -b -c`) | lines 100% of 141, branches 100% of 112, calls 100% of 19 |
+| V-09 | Boot coverage (`gcov -b -c`) | lines 100% of 121, branches 100% of 122, calls 100% of 38 (recorded in `PSecAC.md`; the command is new here, so a first difference is a finding) |
+| V-10 | `test_core` (gnatmake, `-gnata -gnato`) | 127 passed, 0 failed |
+| V-11 | `test_signal_mgmt` | 201 passed, 0 failed |
+| V-12 | `test_consensus` | 46 passed, 0 failed |
+| V-13 | `test_actuator` | 59 passed, 0 failed |
+| V-14 | Integration: `test_chain` | 28 passed, 0 failed |
+| V-15 | Integration: `test_gateway_isolation` | 33 passed, 0 failed |
+| V-16 | Integration: `test_consensus_modes` | 33 passed, 0 failed |
+| V-17 | Integration: `test_full_loop` | 59 passed, 0 failed |
+| V-18 | Trace check (`python traceability/trace_check.py`) | 0 errors, 198 IDs seen, 189 defined, 9 undefined |
+| V-19 | Private-key scan, working tree (one header pattern) | no match |
+| V-20 | Private-key scan, git history (same pattern) | no match |
 
-The 9 undefined IDs are `HLR-NUM-0007 .. 0009` (unassigned) and the six proposals of `requirements_index.md`, section 5.1.
+Notes:
+- The C tests use `-std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow`. The Ada tests use `gnatmake -gnat2012 -gnata -gnato`. `-gnata` is required (MD-10 depends on it).
+- The Ada and C test programs use `Ada.Text_IO` or the standard library, so they are built outside `fsac_core.gpr` and without `fsac.adc` on purpose. The flight configuration is V-01 to V-03.
+- The integration programs are built by `fsac_integration_tests.gpr` in `software/integration/tests/`.
+- V-18 changes when requirements are added or adopted (the six gateway proposals would give 195 defined and 3 undefined).
+
+## 3. Tool versions
+
+The script prints these in every record: gcc (default in the shell, Alire GNAT-FSF-builds 16.1.0), MinGW gcc (15.2.0, used once for the gateway cross-check, not in the script), GNATprove (FSF 16.1.0), GPRbuild (26.0.0), gnatmake (same toolchain), Python (3.12.10), git.
+
+## 4. Record
+
+**The record of the v1 baseline is the output of `verification/run_campaign.sh` at the tagged commit.** It is pasted below when the tag is made.
+
+Results of the individual runs of this phase, for reference (each at the commit named, with only documents or link files modified, except where said):
+
+| Run | Result | Commit |
+| :-: | :--- | :--- |
+| V-03 | 265 checks, all proved | working tree before `609c654` |
+| V-04, V-05, V-06 | 39, 154, 846 passed, 0 failed | `9e9dc40` |
+| V-07, V-08 | 4822 passed, 0 failed (first run 4820 passed, 2 failed, VF-1), coverage 100% | `4e2a17b` |
+| V-10, V-11 | 127 and 201 passed, 0 failed | `9e9dc40` |
+| V-12 | 46 passed, 0 failed | `b774ad6` |
+| V-13 | 59 passed, 0 failed | `609c654` |
+| V-14, V-15, V-16 | 28, 33, 33 passed, 0 failed | uncommitted at the time of the run |
+| V-17 | 59 passed, 0 failed | uncommitted at the time of the run |
+| V-18 | 0 errors, 198 seen, 189 defined, 9 undefined | `19af492` plus two files |
 
 ## 5. Findings of the campaign
 
 | ID | Finding | State |
 | :-: | :--- | :-: |
-| VF-1 | First `test_gw_1553` run: two failures, `total(...) == 9U` and `== 11U` in group G-06. Eight rejections were counted before the line, then two accepted frames: the correct values are 8 and 10. Every `step` check passed. Cause: arithmetic error in the test. The gateway source was not changed | closed (4822 passed) |
-| VF-2 | The headers of `test_secure_boot.c` and `test_gw_1553.c` name `../src/secure_boot/` and `../src/gw_1553/`. The real folders are `secure_boot_loader/` and `mission_gateway/`. The header commands fail as written | open (comment edit, D-13) |
-| VF-3 | The build line in the header of `test_core.adb` is garbled in the comment | open (comment edit) |
-| VF-4 | Two test executables were tracked by git although `*.exe` is ignored | to remove with `git rm --cached` |
-| VF-5 | The gateway result is the same on two compilers. The earlier `NULL` compile failure on the work machine did not recur | informative |
+| VF-1 | First `test_gw_1553` run: two failures in group G-06, `total(...) == 9U` and `== 11U`. Eight rejections were counted before the line, then two accepted frames, so the right values are 8 and 10. Every `step` check passed. Cause: arithmetic error in the test. The gateway source was not changed | closed |
+| VF-2 | The headers of `test_secure_boot.c`, `test_gw_1553.c` and the banner of `fsac_secure_boot.c` named folders that do not exist | closed by the comment edits of this phase |
+| VF-3 | The build line in the header of `test_core.adb` was garbled | closed |
+| VF-4 | Two test executables were tracked by git although executables are ignored | closed |
+| VF-5 | The gateway result is the same with two compilers. The earlier `NULL` compile failure did not recur | informative |
+| VF-6 | The first build of `test_gateway_isolation.adb` failed on a reserved word used as a variable name. The first link failed because a helper file had been created empty | closed |
+| VF-7 | The first builds of the consensus unit failed on a redundant `with` (an error under `-gnatwe`) and a missing `use type` | closed |
+| VF-8 | A link file named `con.links` could not be written: `CON` is a reserved device name on Windows. It is `hlr_con.links` | closed |
+| VF-9 | The integration test programs and the consensus and actuator units are not in the 218-check baseline of earlier records. The proof total is now 265 | informative |
 
 ## 6. What this campaign does not cover
 
 1. **Sanitizer runs.** None. The shell has no sanitizer. Needed for `SECR-GW-0002` and `SECR-BOOT-0003`.
 2. **MISRA tool check.** None.
-3. **Structural coverage of the Ada core and of the sensor driver.** Only the gateway and boot files have `gcov` figures.
+3. **Structural coverage of the Ada core and of the sensor driver.** Only the gateway and boot files have figures.
 4. **WCET, timing, jitter, target hardware.** None exists.
-5. **Closed-loop behaviour, stability margins, plant model, SIL or HIL.** Not built.
-6. **Independent review.** None.
+5. **Closed-loop behaviour, stability margins, plant model, SIL or HIL.** Not built. The integration tests use a one-frame lag, not a plant.
+6. **Independent review.** None. The tests, the models inside them and the code share one author.
 7. **Object-code verification.** The release build exists, but no comparison of object code to source is made.
 
 ## 7. Revision history
 
 | Revision | Change |
 | :-: | :--- |
-| 1 | First version, from the runs of this phase. |
+| 1 | First version, from the runs of the first phase (V-01 to V-13). |
+| 2 | Renumbered to V-01 to V-20: consensus, actuator and the four integration programs added, boot coverage added, proof total 265, trace check 198 IDs. The campaign is run by one script. The literal key-scan pattern is no longer written in this file. Findings VF-6 to VF-9 added; VF-2 to VF-4 closed. |
