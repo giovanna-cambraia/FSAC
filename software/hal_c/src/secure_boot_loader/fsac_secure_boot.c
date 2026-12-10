@@ -1,7 +1,7 @@
 /* ===========================================================================
  * FSAC - Flight Stability Augmentation Computer
  * ===========================================================================
- * File        : software/hal_c/src/secure_boot/fsac_secure_boot.c
+ * File        : software/hal_c/src/secure_boot_loader/fsac_secure_boot.c
  * Module      : Secure boot, strict manifest reader and boot decision
  * Language    : C11, written to MISRA C:2012 (Amendment 2/3)
  * Assurance   : To be assigned from the security risk assessment (DO-356A)

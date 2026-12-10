@@ -15,7 +15,7 @@
 
 -- HOW TO ENABLE
    -- in fsac_core.gpr, inside "package Builder":
-      -- for Global_Configuraion_Pragmas use "fsac.adc"
+      -- for Global_Configuration_Pragmas use "fsac.adc"
 
 -- RESTRICTION TABLE
    --    Restriction                  Why it is forbidden / required

@@ -38,7 +38,7 @@
    --                         (the surface rate limit divided by 200 Hz)
    --
    --     Predicate (what "valid" means):
-   --       Kq > 0 and Ki_Dt >= 0         negative feedback must exist
+   --       Kq > 0 (Ki_Dt >= 0 is the subtype Gain)  negative feedback must exist
    --       Out_Limit > 0                 the law can command something
    --       Rate_Limit > 0                the command can move
    --       Integrator_Limit <= Out_Limit the integrator can never ask for more

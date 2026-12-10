@@ -22,7 +22,13 @@
    -- with the model are a finding for review, not a reason to edit either
    
 --  HOW TO BUILD AND RUN (from software/core_spark/tests/)
-   -- gnatmake -gnat2012 -gnata -gnato -o test_core test_core.adb \-I../src -I../src/types -I../src/math -I../src/params -I../src/control./test_core
+   -- gnatmake -gnat2012 -gnata -gnato -o test_core test_core.adb \
+   --   -I../src -I../src/types -I../src/math -I../src/params -I../src/control \
+   --   -I../src/signal_mgmt -I../src/modes
+   -- ./test_core
+   --   -I../src -I../src/types -I../src/math -I../src/params -I../src/control \
+   --   -I../src/signal_mgmt -I../src/modes
+   -- ./test_core
    -- -gnata is required: it makes the compiler evaluate the predicates and contracts during the tests, so a contract violation is reported as a failure at the point where 
    -- it happens
 

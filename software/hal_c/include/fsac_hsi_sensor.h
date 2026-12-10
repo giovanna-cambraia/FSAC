@@ -6,7 +6,7 @@
  * Language    : C11, written to MISRA C:2012 (Amendment 2/3)
  * Assurance   : DO-178C Software Level A (target)
  * Partition   : P1 SENSOR_INGEST
- * Requirements: HLR-HSI-0001 .. HLR-HSI-0012 (placeholder IDs)
+ * Requirements: HLR-HSI-0001 .. HLR-HSI-0013 (placeholder IDs)
  *
  * PURPOSE
  *   This is the border where raw data from the I/O FPGA first meets the

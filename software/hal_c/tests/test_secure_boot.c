@@ -39,7 +39,7 @@
  *
  * BUILD AND RUN (from software/hal_c/tests)
  *   gcc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -I../include \
- *       -o test_secure_boot test_secure_boot.c ../src/secure_boot/fsac_secure_boot.c
+ *       -o test_secure_boot test_secure_boot.c ../src/secure_boot_loader/fsac_secure_boot.c
  *   ./test_secure_boot
  *   Exit code 0 when every check passed, 1 otherwise.
  *   Optional, where the compiler supports it (Linux or WSL): add

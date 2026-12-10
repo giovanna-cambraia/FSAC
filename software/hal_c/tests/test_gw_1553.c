@@ -45,7 +45,7 @@
  *
  * BUILD AND RUN (from software/hal_c/tests)
  *   gcc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -I../include \
- *       -o test_gw_1553 test_gw_1553.c ../src/gw_1553/fsac_gw_1553.c
+ *       -o test_gw_1553 test_gw_1553.c ../src/mission_gateway/fsac_gw_1553.c
  *   ./test_gw_1553
  *   Exit code 0 when every check passed, 1 otherwise.
  *   Optional, where the compiler supports it (Linux or WSL): add

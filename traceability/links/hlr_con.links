@@ -63,3 +63,7 @@ HLR-CON-0004 | test | software/core_spark/tests/test_consensus.adb#CS-09a the he
 HLR-CON-0004 | test | software/core_spark/tests/test_consensus.adb#CS-09d the runs latched LRUs by miscompare
 HLR-CON-0005 | test | software/core_spark/tests/test_consensus.adb#CS-09b the silence and divergence counters equal the model
 HLR-CON-0002 | test | software/core_spark/tests/test_consensus.adb#CS-09c the runs latched LRUs by silence
+
+HLR-CON-0006 | test | software/integration/tests/test_full_loop.adb#CF-01 healthy LRUs at the end
+HLR-CON-0002 | test | software/integration/tests/test_full_loop.adb#CF-09a F2: only LRU 2 stops driving, at frame 9
+HLR-CON-0004 | test | software/integration/tests/test_full_loop.adb#CF-09b F3: only LRU 3 stops driving, at frame 13

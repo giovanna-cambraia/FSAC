@@ -57,3 +57,6 @@ HLR-ACT-0007 | test | software/core_spark/tests/test_actuator.adb#AC-06a the stu
 HLR-ACT-0007 | test | software/core_spark/tests/test_actuator.adb#AC-09a the flag latches Degraded in the frame it appears
 HLR-ACT-0007 | test | software/core_spark/tests/test_actuator.adb#AC-11a Degraded equals the model on every frame
 HLR-ACT-0008 | analysis | software/core_spark/src/actuator/fsac-actuator.ads#A latched actuator fault must not arrive after the passive reversion
+
+HLR-ACT-0005 | test | software/integration/tests/test_full_loop.adb#CF-09c F6: LRU 2 stops at frame 9
+HLR-ACT-0007 | test | software/integration/tests/test_full_loop.adb#CF-02 the monitor at the end

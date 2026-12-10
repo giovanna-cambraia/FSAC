@@ -5,7 +5,7 @@
  * Unit        : Test program for fsac_sensor_ingest.c (host only)
  * Language    : C11
  * Purpose     : Requirements-based tests of the sensor driver (DO-178C 6.4)
- * Requirements: HLR-HSI-0001 .. HLR-HSI-0012 (placeholder IDs)
+ * Requirements: HLR-HSI-0001 .. HLR-HSI-0013 (placeholder IDs)
  *
  * THE FAKE FPGA
  *   The real mailbox is written by the I/O FPGA. Here it is a plain

@@ -31,7 +31,7 @@
    --                      in strong manoeuvres, reported for monitoring.
    --       Saturated      The output hit the surface position limit.
    --                      Persistent saturation means loss of control
-   --                      authority and is a reversion trigger (HLR-MOD-xxxx).
+   --                      authority and is a reversion trigger (HLR-MOD-0005).
    --       Input_Invalid  The input was flagged invalid upstream (voter or
    --                      validity logic). The law held its last output and did
    --                      not integrate. It does not guess.
