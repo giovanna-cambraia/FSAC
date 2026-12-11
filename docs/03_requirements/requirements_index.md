@@ -6,7 +6,7 @@
 | Purpose | The ID scheme, the ID ranges in use, and the full list of security requirements |
 | Consumers | The trace checker (`traceability/trace_check.py`), the link files (`traceability/links/`), the compliance matrix (Part 6), every file header |
 | Status | **Index of a learning and portfolio project.** The 25 security and process requirements of section 4 are defined here. The `HLR-*` and `SYS-*` statements are defined in `docs/03_requirements/HLR/HLR_*.md` (section 3). Those statements are derived from as-built code, not independent requirements. |
-| Checker result at this revision | 182 IDs seen, **173 defined, 9 undefined**, 8 link files, 0 errors, W-ORPHAN 0, W-NOTEST 1 (`HLR-CTL-0012`, a placeholder). The 9 undefined are `HLR-NUM-0007 .. 0009` (unassigned, cited by `FSAC.md`) and the 6 proposals of section 5.1. 173 is the 25 security IDs plus the 148 HLR and SYS IDs. `trace_check.py` reads definitions from the first cell of table rows under `docs/03_requirements/`, with backticks removed, and ignores tables whose header says "proposed". |
+| Checker result at this revision | 198 IDs seen, **189 defined, 9 undefined**, 10 link files, 0 errors, W-ORPHAN 0, W-NOTEST 1 (`HLR-CTL-0012`, a placeholder). The 9 undefined are `HLR-NUM-0007 .. 0009` (unassigned) and the six proposals of section 5.1. |
 
 ## 1. Purpose
 
@@ -49,6 +49,8 @@ Built from the harvest of the repository and the output of the trace checker. "C
 | CTL | Control laws, SPARK core | `HLR-CTL-0001 .. 0034`, in four blocks: 0001 to 0003 (`fsac-control.ads`), 0004 to 0012 (`fsac-control-params.ads`), 0013 to 0019 (`gain_schedule`), 0020 to 0034 (`pitch_rate_damper`) | those files, `test_core.adb` (cites 0013 and 0020), `test_signal_mgmt.adb` (0020), the root `README.md` (0012) | written in `HLR_CTL.md` |
 | NUM | Numerics, fixed point | `HLR-NUM-0001 .. 0006` and `0010 .. 0018`; **0007 to 0009 are cited nowhere** | `fsac-types.ads` (0001 to 0006), `fsac-fixed_math` (0010 to 0018), `test_core.adb` | written in `HLR_NUM.md` (0001 to 0006 and 0010 to 0018) |
 | BRG | Ada/C bridge | `HLR-BRG-0001 .. 0006` | `fsac-platform_ports.ads`, `test_bridge.adb` | written in `HLR_BRG.md` |
+| CON | LRU consensus | `HLR-CON-0001 .. 0008` | `fsac-consensus.ads`, ADR-001 | written in `HLR_CON.md`; the split is an assignment |
+| ACT | Actuator side | `HLR-ACT-0001 .. 0008` | `fsac-actuator.ads`, ADR-014 | written in `HLR_ACT.md`; the split is an assignment |
 | SYS | Root package (level HLR, area SYS, rule I-7) | `HLR-SYS-0001 .. 0004` | `fsac.ads` | written in `HLR_SYS.md` |
 | SUB | Ada language subset (the restrictions of `fsac.adc`) | `HLR-SUB-0001 .. 0008` | `fsac.adc` (the `pragma Restrictions` file) | written in `HLR_SYS.md`. Confirmed by the header of `fsac.adc` as the Ada language subset |
 | TIM, SAF | System requirements (level SYS) | `SYS-TIM-0001 .. 0003`, `SYS-SAF-0001` | `fsac.ads` (lines 28 to 31); `SYS-SAF-0001` also `FDIR_timing_analysis.md` | written in `HLR_SYS.md` as statements derived from comments in `fsac.ads`, not from a system requirements document |
@@ -77,7 +79,7 @@ Where the evidence is recorded: `traceability/links/security.links`. A test link
 | ID | Statement | Method | Evidence | State |
 | :--- | :--- | :-: | :--- | :-: |
 | SECR-ARC-0001 | No untrusted input shall reach Z0 other than through a sanitized one-way copy or a verified ground-only installation. | Review, Test | **Review of the memory map for P6 against control state: not started** (the map does not exist). The gateway parser is linked as implementation only; its tests check the parser, not the isolation, so they are deliberately not linked. | placeholder |
-| SECR-ARC-0002 | A security reaction in flight shall never stop or degrade the flight-critical function. | Test | Gateway half: `test_gw_1553.c`, group G-06 (every call moves one counter and nothing else), plus the interface that has no callback and no mode. Integration test with the mode logic: planned. | placeholder |
+| SECR-ARC-0002 | A security reaction in flight shall never stop or degrade the flight-critical function. | Test | Gateway half: `test_gw_1553.c`, group G-06 (every call moves one counter and nothing else), plus the interface that has no callback and no mode. Harness-level integration test: `test_gateway_isolation.adb`, 33/0 (the Ada chain and the C gateway share no data). | placeholder |
 | SECR-BOOT-0001 | Every executable image shall be verified against a signed manifest before it runs. | Test | `test_secure_boot.c`, groups D-01 and D-07 | verified (note 1) |
 | SECR-BOOT-0002 | An image whose version counter is below the stored counter shall be refused. | Test | groups D-06 and S-01 | verified (note 1) |
 | SECR-BOOT-0003 | The manifest reader shall accept only a buffer that has exactly the format of `secure_boot.md`, section 5, and shall refuse any other without reading outside the buffer. | Test | groups P-01 to P-04 (the length sweep allocates each input at its exact size; a sanitizer run is not done) | verified (note 1) |
@@ -104,7 +106,7 @@ Where the evidence is recorded: `traceability/links/security.links`. A test link
 | SECR-TARA-0001 | Every security measure shall be traceable to at least one threat scenario of `TARA.md`. | Inspection | `TARA.md`, section 5 (coverage tables). Inspection by the author only. | stated |
 | SECR-TARA-0002 | Every scenario with a risk of Medium or above before measures shall have at least one measure and one verification. | Inspection | `TARA.md`, sections 3 and 6. Inspection by the author only. | stated |
 | SECR-TARA-0003 | A boot image signed with a test key shall be refused by a production-configured boot. This is the same obligation as `SECR-BOOT-0008`: it is satisfied by that requirement and verified once, there. | Test | group D-04 (through `SECR-BOOT-0008`) | verified (note 1) |
-| SECR-TARA-0004 | No anomaly detected by the mission gateway shall change a mode, a latch or a control output. | Test | Gateway half: group G-06 and the interface with no callback and no mode. Integration test with the mode logic: planned. | stated, partly written |
+| SECR-TARA-0004 | No anomaly detected by the mission gateway shall change a mode, a latch or a control output. | Test | Gateway half: group G-06 and the interface with no callback and no mode. Harness-level integration test: `test_gateway_isolation.adb`, 33/0 (the Ada chain and the C gateway share no data). | stated, partly written |
 | SECR-TARA-0005 | `TARA.md` shall be reviewed whenever a measure, an entry point or a failure condition in `FHA.md` changes. | Inspection | `PSecAC.md`, section 10 (change rule) | stated |
 | SECR-PLAN-0001 | Every security measure shall name the threat scenarios it counters and the evidence that it works. | Inspection | `PSecAC.md`, section 6 | stated |
 | SECR-PLAN-0002 | Evidence shall be labelled proved, tested, reviewed, written or assumed, and shall not be described with a stronger label. | Inspection | `PSecAC.md`, section 5.2 | stated |

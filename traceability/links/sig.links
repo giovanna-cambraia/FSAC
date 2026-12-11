@@ -184,3 +184,6 @@ HLR-SIG-0048 | inspection | software/core_spark/src/signal_mgmt/fsac-signal_mgmt
 HLR-SIG-0048 | test | software/core_spark/tests/test_signal_mgmt.adb#VT-05 aided frame
 HLR-SIG-0048 | test | software/core_spark/tests/test_signal_mgmt.adb#IT-02b the mode latches Degraded_1
 HLR-SIG-0048 | test | software/core_spark/tests/test_signal_mgmt.adb#IT-04a Fail_Passive is reached on the 12th lost frame (frame 21)
+HLR-SIG-0031 | inspection | software/core_spark/src/signal_mgmt/fsac-signal_mgmt-observer.ads#subtype Max_Age_Frames is Positive range 1 .. Max_Uncorrected_Frames - 1;
+HLR-SIG-0031 | test | software/core_spark/tests/test_signal_mgmt.adb#OB-14d invalid one frame later
+HLR-SIG-0031 | test | software/core_spark/tests/test_signal_mgmt.adb#OB-14e it stays invalid however long the run

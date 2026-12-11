@@ -42,7 +42,7 @@
 --    correction. A long dead-reckoning run would produce a confident, wrong
 --    number. Three guards keep that from ever being used:
 --      G1  AGE: the reference is VALID only while age <= Max_Age frames since
---          the last trusted measurement (Max_Age is capped by the
+--          the last trusted measurement (Max_Age is capped one frame below the
 --          structural breakup time in frames). Beyond that it says "I do not
 --          know" instead of guessing.
 --      G2  CLAMPED: the estimate is clamped to the Body_Rate range, so it can
@@ -112,8 +112,14 @@ is
    --  The correction gain L, 0.0 .. 1.0
 
    subtype Age_Frames is Natural range 0 .. Max_Uncorrected_Frames;
-   subtype Max_Age_Frames is Positive range 1 .. Max_Uncorrected_Frames;
-   --  the age limit can never exceed the structural breakup time in frames
+   subtype Max_Age_Frames is Positive range 1 .. Max_Uncorrected_Frames - 1;
+   --  one below the age cap, so the reference can always expire: the age
+   --  saturates at Age_Frames'Last, and "Age <= Max_Age" would hold forever
+   --  if Max_Age could reach it (finding F-SIG-14)
+
+   pragma Compile_Time_Error
+     (Max_Age_Frames'Last >= Age_Frames'Last,
+      "The reference must be able to expire: Max_Age must be below the age cap");
 
    type Observer_Params is record
       A       : Model_Coeff;      --  free response over one frame

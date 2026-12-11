@@ -653,6 +653,40 @@ procedure Test_Signal_Mgmt is
       end;
    end Test_Observer;
 
+   --  OB-14 the reference can always expire (finding F-SIG-14): with the largest
+   --  legal Max_Age it is valid through Max_Age untrusted frames, invalid one
+   --  frame later, and stays invalid however long the run
+   procedure Test_Observer_Age is
+      P : constant OBS.Observer_Params :=
+        (A => 66_191, B => 6_554, L => 19_661, Max_Age => OBS.Max_Age_Frames'Last);
+      S : OBS.Observer_State := OBS.Initial_State;
+      Valid_Through_Limit : Boolean := True;
+   begin
+      Check ("OB-14a the largest Max_Age is below the age cap",
+             OBS.Max_Age_Frames'Last < OBS.Age_Frames'Last);
+
+      OBS.Update (S, P, 0, 1_000, True);
+      Check ("OB-14b a trusted frame makes the reference valid",
+             OBS.Reference_Valid (S, P));
+
+      for K in 1 .. OBS.Max_Age_Frames'Last loop
+         OBS.Update (S, P, 0, 0, False);
+         if not OBS.Reference_Valid (S, P) then
+            Valid_Through_Limit := False;
+         end if;
+      end loop;
+      Check ("OB-14c valid through Max_Age untrusted frames", Valid_Through_Limit);
+
+      OBS.Update (S, P, 0, 0, False);
+      Check ("OB-14d invalid one frame later", not OBS.Reference_Valid (S, P));
+
+      for K in 1 .. 40 loop
+         OBS.Update (S, P, 0, 0, False);
+      end loop;
+      Check ("OB-14e it stays invalid however long the run",
+             not OBS.Reference_Valid (S, P));
+   end Test_Observer_Age;
+
    --  VT: Voter
 
    function Accepts
@@ -1219,6 +1253,7 @@ begin
    Test_MVS;
    Test_Cross_Check;
    Test_Observer;
+   Test_Observer_Age;
    Test_Voter;
    Test_Modes;
    Test_Integration;
