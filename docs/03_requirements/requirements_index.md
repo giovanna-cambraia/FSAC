@@ -76,7 +76,6 @@ Where the evidence is recorded: `traceability/links/security.links`. A test link
 
 **Note 3.** `verified` for the gateway requirements means: tested on the owner's machine (4822 checks passed, 0 failed, with 100 percent line, branch and call coverage of `fsac_gw_1553.c`) against fake bus input. The count is for the whole test file, not per group. No sanitizer run. The numbers are those of `verification_campaign.md`.
 
-**Note 3.** `verified` for the gateway requirements means: tested on the owner's machine (4822 checks passed, 0 failed, with 100 percent line, branch and call coverage of `fsac_gw_1553.c`) against fake bus input. The count is for the whole test file, not per group. No sanitizer run. The numbers are those of `verification_campaign.md`.
 
 ### 4.1 Architecture and boot
 

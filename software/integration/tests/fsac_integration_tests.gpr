@@ -31,7 +31,7 @@ project Fsac_Integration_Tests is
 
    for Object_Dir use "../../../build/integration_tests_obj";
    for Exec_Dir   use ".";
-   for Main       use ("test_chain.adb", "test_gateway_isolation.adb", "test_consensus_modes.adb");
+   for Main       use ("test_chain.adb", "test_gateway_isolation.adb", "test_consensus_modes.adb", "test_full_loop.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use
