@@ -31,7 +31,7 @@
 | V-08 | Gateway coverage (`gcov -b -c`) | lines 100% of 141, branches 100% of 112, calls 100% of 19 |
 | V-09 | Boot coverage (`gcov -b -c`) | lines 100% of 121, branches 100% of 122, calls 100% of 38 (recorded in `PSecAC.md`; the command is new here, so a first difference is a finding) |
 | V-10 | `test_core` (gnatmake, `-gnata -gnato`) | 127 passed, 0 failed |
-| V-11 | `test_signal_mgmt` | 201 passed, 0 failed |
+| V-11 | `test_signal_mgmt` | 206 passed, 0 failed |
 | V-12 | `test_consensus` | 46 passed, 0 failed |
 | V-13 | `test_actuator` | 59 passed, 0 failed |
 | V-14 | Integration: `test_chain` | 28 passed, 0 failed |

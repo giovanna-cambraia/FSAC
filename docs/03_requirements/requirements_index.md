@@ -93,7 +93,6 @@ Where the evidence is recorded: `traceability/links/security.links`. A test link
 | SECR-BOOT-0007 | The boot decision shall have exactly two outcomes, boot or refuse, and no partial start. | Test, Review | The decision half: groups D-01 and D-03. **The "no partial start" half belongs to the hypervisor, which is not built.** | stated, partly verified |
 | SECR-BOOT-0008 | A production-lifecycle unit shall refuse a manifest signed with a test key, whatever the signature result. | Test | group D-04 | verified (note 1) |
 | SECR-BOOT-0009 | A restart in flight shall re-verify the committed image with the same checks; a failure shall leave that unit lost and shall change nothing else. | Test, Review | The decision half: groups D-01 to D-08 of `test_secure_boot.c`. **"Changes nothing else" depends on the hypervisor and the mode logic and has no test.** | stated, partly verified |
-| SECR-BOOT-0009 | A restart in flight shall re-verify the committed image with the same checks; a failure shall leave that unit lost and shall change nothing else. | Test, Review | The decision half: groups D-01 to D-08 of `test_secure_boot.c`. **"Changes nothing else" depends on the hypervisor and the mode logic and has no test.** | stated, partly verified |
 
 ### 4.2 Gateway, maintenance, debug, log
 
@@ -101,11 +100,6 @@ Where the evidence is recorded: `traceability/links/security.links`. A test link
 | :--- | :--- | :-: | :--- | :-: |
 | SECR-GW-0001 | The mission gateway shall accept only messages listed in the mission-bus ICD, with the exact word count and field ranges listed there. | Test | `test_gw_1553.c`, groups G-02, G-03 and G-04. The whole file passes: 4822 passed, 0 failed (commit `4e2a17b`, gcc 16.1.0 and MinGW 15.2.0). The count is for the file, not per group. | verified (note 3) |
 | SECR-GW-0002 | The mission gateway shall never write outside its output buffer, for any input. | Test, Analysis | groups G-05 and G-13. **A normal run does not show this; it needs a run under a memory sanitizer (`-fsanitize=address,undefined`), which is not done.** | stated, evidence written |
-| SECR-GW-0003 | A rejected frame shall queue no record, produce no response and move exactly one counter. | Test | `test_gw_1553.c`, groups G-06 and G-13 | verified (note 3) |
-| SECR-GW-0004 | Gateway counters shall saturate at their maximum and shall never wrap to zero. | Test | group G-10 | verified (note 3) |
-| SECR-GW-0005 | A transmit response shall come only from a buffer loaded through the one-way copy, and shall be the "no data" pattern when that buffer is empty or older than the limit. | Test | groups G-08 and G-09 | verified (note 3) |
-| SECR-GW-0006 | A reserved field that is not zero shall make the message invalid. | Test | group G-03 | verified (note 3) |
-| SECR-GW-0007 | The gateway shall accept at most the configured number of messages per message ID per major frame. | Test | group G-07 | verified (note 3) |
 | SECR-GW-0003 | A rejected frame shall queue no record, produce no response and move exactly one counter. | Test | `test_gw_1553.c`, groups G-06 and G-13 | verified (note 3) |
 | SECR-GW-0004 | Gateway counters shall saturate at their maximum and shall never wrap to zero. | Test | group G-10 | verified (note 3) |
 | SECR-GW-0005 | A transmit response shall come only from a buffer loaded through the one-way copy, and shall be the "no data" pattern when that buffer is empty or older than the limit. | Test | groups G-08 and G-09 | verified (note 3) |
@@ -149,12 +143,6 @@ These are not definitions: the table is titled "Proposed", and the checker ignor
 
 | ID | Proposed statement | Source | Method | Evidence that already exists |
 | :--- | :--- | :--- | :-: | :--- |
-| SECR-GW-0003 | A rejected frame shall queue no record, produce no response and move exactly one counter. | ICD rules P-5, R-1; `fsac_gw_1553.h` | Test | `test_gw_1553.c`, groups G-06 and G-13 |
-| SECR-GW-0004 | Gateway counters shall saturate at their maximum and shall never wrap to zero. | ICD rule R-2 | Test | group G-10 |
-| SECR-GW-0005 | A transmit response shall come only from a buffer loaded through the one-way copy, and shall be the "no data" pattern when that buffer is empty or older than the limit. | ICD rules TX-1, TX-4, TX-6, TX-7 | Test | groups G-08 and G-09 |
-| SECR-GW-0006 | A reserved field that is not zero shall make the message invalid. | ICD, section 4.1 | Test | group G-03 |
-| SECR-GW-0007 | The gateway shall accept at most the configured number of messages per message ID per major frame. | ICD rule R-4; threat T-04 | Test | group G-07 |
-| SECR-BOOT-0009 | A restart in flight shall re-verify the committed image with the same checks; a failure shall leave that unit lost and shall change nothing else. | `secure_boot.md`, section 1 | Test, Review | the decision half is covered by groups D-01 to D-08; "changes nothing else" depends on the hypervisor and mode logic and has no test |
 
 These six rows are adopted: they now stand in sections 4.1 and 4.2 with their evidence, and their link lines are in `traceability/links/security.links`. This table stays as history.
 
