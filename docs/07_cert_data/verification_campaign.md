@@ -54,7 +54,7 @@ The script prints these in every record: gcc (default in the shell, Alire GNAT-F
 
 ## 4. Record
 
-**The record of the v1 baseline is the output of `verification/run_campaign.sh` at the tagged commit.** It is pasted below when the tag is made.
+**The record of the v1 baseline is the output of `verification/run_campaign.sh` at the tagged commit.** It is the message of the annotated tag `v1` (`git show v1`).
 
 Results of the individual runs of this phase, for reference (each at the commit named, with only documents or link files modified, except where said):
 

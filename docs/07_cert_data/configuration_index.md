@@ -12,8 +12,8 @@
 
 | Item | Value |
 | :--- | :--- |
-| Tag | **`v1`, not yet created.** It is made after round 3 (section 7). The record of the baseline is the output of `verification/run_campaign.sh` at that commit |
-| Last commit before the tag | to be filled when the tag is made |
+| Tag | `v1`, an annotated tag. Its message is the record of the baseline: the output of `verification/run_campaign.sh` at the tagged commit (`git show v1`) |
+| Tagged commit | `git rev-list -n 1 v1` |
 | Tracked executables | None |
 | Untracked, ignored | `build/`, objects, executables, coverage files, `FSAC.md` (the handoff), `traceability/trace_matrix.csv` |
 

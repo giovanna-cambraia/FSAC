@@ -135,3 +135,13 @@ SECR-GW-0006 | test | software/hal_c/tests/test_gw_1553.c#G-03 field ranges
 SECR-GW-0007 | test | software/hal_c/tests/test_gw_1553.c#G-07 rate limit per message per major frame
 SECR-BOOT-0009 | test | software/hal_c/tests/test_secure_boot.c#D-01 decision
 SECR-BOOT-0009 | test | software/hal_c/tests/test_secure_boot.c#D-03 decision
+
+SECR-GW-0003 | test | software/hal_c/tests/test_gw_1553.c#G-06 each outcome moves exactly its own counter
+SECR-GW-0003 | test | software/hal_c/tests/test_gw_1553.c#G-13 deterministic fuzzing
+SECR-GW-0004 | test | software/hal_c/tests/test_gw_1553.c#G-10 counters saturate and never wrap
+SECR-GW-0005 | test | software/hal_c/tests/test_gw_1553.c#G-08 transmit path
+SECR-GW-0005 | test | software/hal_c/tests/test_gw_1553.c#G-09 tx_load errors
+SECR-GW-0006 | test | software/hal_c/tests/test_gw_1553.c#G-03 field ranges
+SECR-GW-0007 | test | software/hal_c/tests/test_gw_1553.c#G-07 rate limit per message per major frame
+SECR-BOOT-0009 | test | software/hal_c/tests/test_secure_boot.c#D-01 decision
+SECR-BOOT-0009 | test | software/hal_c/tests/test_secure_boot.c#D-03 decision
