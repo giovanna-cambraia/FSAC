@@ -31,7 +31,7 @@ EXP_GW_COV="lines 100.00% of 141, branches 100.00% of 112, calls 100.00% of 19"
 EXP_BOOT_COV="lines 100.00% of 121, branches 100.00% of 122, calls 100.00% of 38"
 EXP_CORE="127/0";    EXP_SIG="201/0";     EXP_CONS="46/0";    EXP_ACT="59/0"
 EXP_CHAIN="28/0";    EXP_ISO="33/0";      EXP_CM="33/0";      EXP_LOOP="59/0"
-EXP_TRACE="errors 0; 198 seen, 189 defined, 9 undefined"
+EXP_TRACE="errors 0; 198 seen, 195 defined, 3 undefined"
 
 FAILS=0
 TOTAL=0

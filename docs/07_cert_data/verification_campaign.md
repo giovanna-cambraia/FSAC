@@ -38,7 +38,7 @@
 | V-15 | Integration: `test_gateway_isolation` | 33 passed, 0 failed |
 | V-16 | Integration: `test_consensus_modes` | 33 passed, 0 failed |
 | V-17 | Integration: `test_full_loop` | 59 passed, 0 failed |
-| V-18 | Trace check (`python traceability/trace_check.py`) | 0 errors, 198 IDs seen, 189 defined, 9 undefined |
+| V-18 | Trace check (`python traceability/trace_check.py`) | 0 errors, 198 IDs seen, 195 defined, 3 undefined |
 | V-19 | Private-key scan, working tree (one header pattern) | no match |
 | V-20 | Private-key scan, git history (same pattern) | no match |
 
@@ -46,7 +46,7 @@ Notes:
 - The C tests use `-std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow`. The Ada tests use `gnatmake -gnat2012 -gnata -gnato`. `-gnata` is required (MD-10 depends on it).
 - The Ada and C test programs use `Ada.Text_IO` or the standard library, so they are built outside `fsac_core.gpr` and without `fsac.adc` on purpose. The flight configuration is V-01 to V-03.
 - The integration programs are built by `fsac_integration_tests.gpr` in `software/integration/tests/`.
-- V-18 changes when requirements are added or adopted (the six gateway proposals would give 195 defined and 3 undefined).
+- V-18 changes when requirements are added or adopted (the six gateway proposals were adopted in v1).
 
 ## 3. Tool versions
 
