@@ -28,7 +28,7 @@ A learning and portfolio baseline of a flight-stability computer: a SPARK core (
 
 | # | Gap | What would close it |
 | :-: | :--- | :--- |
-| V-1 | No sanitizer run (the shell has none). `SECR-GW-0002` and `SECR-BOOT-0003` need one | A Linux or WSL run of the boot and gateway tests with address and undefined-behaviour checks |
+| V-1 | Sanitizer runs cover the three C tests (gateway, boot, sensor driver) on one Linux toolchain (Ubuntu GCC 15.2.0 in WSL2), with the tests as written and the fixed-seed fuzz campaign. A test result, not a proof for every input. **Closed in v1.1** | More inputs: a longer or differently seeded fuzz run, a second compiler |
 | V-2 | No MISRA tool run. Rule 15.5 (early returns) needs a deviation record | A tool run and a deviation register |
 | V-3 | Structural coverage only for `fsac_gw_1553.c` and `fsac_secure_boot.c`. None for the sensor driver or the Ada core | `gcov` on the C driver, an Ada coverage tool for the core |
 | V-4 | No object-code check. The release build exists, but object code is not compared with the source | A review of the generated code |

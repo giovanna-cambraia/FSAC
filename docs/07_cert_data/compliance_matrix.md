@@ -45,9 +45,9 @@ State and evidence are those of `requirements_index.md`, section 4. All security
 
 | Group | IDs | Evidence on record | Limits (hand-written) |
 | :--- | :-: | :--- | :--- |
-| BOOT | 0001 to 0008 | `test_secure_boot` 846/0, 100 percent line, branch and call coverage | **Fake verifier.** Crypto library and Root of Trust assumed. "Ground only" is the caller's statement. 0007 "no partial start" belongs to a hypervisor that is not built. No sanitizer |
+| BOOT | 0001 to 0008 | `test_secure_boot` 846/0, 100 percent line, branch and call coverage | **Fake verifier.** Crypto library and Root of Trust assumed. "Ground only" is the caller's statement. 0007 "no partial start" belongs to a hypervisor that is not built. Sanitizer run: no finding (V-22) |
 | ARC | 0001, 0002 | Gateway half of 0002: `test_gw_1553` group G-06 and `test_gateway_isolation` | 0001 needs a memory-map review that cannot start. 0002 is shown for the harness only |
-| GW | 0001 to 0007 | `test_gw_1553` 4822/0, coverage 100 percent (141 lines, 112 branches, 19 calls) | 0002 needs a sanitizer run (not done). The message set is a placeholder. 0003 to 0007 are adopted and tested in the same file (4822 checks) |
+| GW | 0001 to 0007 | `test_gw_1553` 4822/0, coverage 100 percent (141 lines, 112 branches, 19 calls) | 0002: run under a sanitizer with no finding (V-21, one Linux toolchain, tests as written). The message set is a placeholder. 0003 to 0007 are adopted and tested in the same file (4822 checks) |
 | TARA, PLAN | 0001 to 0005 each | Inspection by the author only | PLAN-0003 holds through `verification/run_campaign.sh`. PLAN-0004 is one key pattern, tree and history. Weak evidence |
 | MNT, DBG, LOG | one each | None | Placeholders: P7, P8 and the hardware review do not exist |
 

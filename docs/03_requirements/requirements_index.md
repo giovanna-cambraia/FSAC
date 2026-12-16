@@ -74,7 +74,7 @@ Where the evidence is recorded: `traceability/links/security.links`. A test link
 
 **Note 2.** For `SECR-BOOT-0006`, "on the ground" is the caller's statement (`ground_session_ok`); the module cannot check it.
 
-**Note 3.** `verified` for the gateway requirements means: tested on the owner's machine (4822 checks passed, 0 failed, with 100 percent line, branch and call coverage of `fsac_gw_1553.c`) against fake bus input. The count is for the whole test file, not per group. No sanitizer run. The numbers are those of `verification_campaign.md`.
+**Note 3.** `verified` for the gateway requirements means: tested on the owner's machine (4822 checks passed, 0 failed, with 100 percent line, branch and call coverage of `fsac_gw_1553.c`) against fake bus input. The count is for the whole test file, not per group. Sanitizer run: see `SECR-GW-0002` and `verification_campaign.md`, V-21. The numbers are those of `verification_campaign.md`.
 
 
 ### 4.1 Architecture and boot
@@ -85,7 +85,7 @@ Where the evidence is recorded: `traceability/links/security.links`. A test link
 | SECR-ARC-0002 | A security reaction in flight shall never stop or degrade the flight-critical function. | Test | Gateway half: `test_gw_1553.c`, group G-06 (every call moves one counter and nothing else), plus the interface that has no callback and no mode. Harness-level integration test: `test_gateway_isolation.adb`, 33/0 (the Ada chain and the C gateway share no data). | placeholder |
 | SECR-BOOT-0001 | Every executable image shall be verified against a signed manifest before it runs. | Test | `test_secure_boot.c`, groups D-01 and D-07 | verified (note 1) |
 | SECR-BOOT-0002 | An image whose version counter is below the stored counter shall be refused. | Test | groups D-06 and S-01 | verified (note 1) |
-| SECR-BOOT-0003 | The manifest reader shall accept only a buffer that has exactly the format of `secure_boot.md`, section 5, and shall refuse any other without reading outside the buffer. | Test | groups P-01 to P-04 (the length sweep allocates each input at its exact size; a sanitizer run is not done) | verified (note 1) |
+| SECR-BOOT-0003 | The manifest reader shall accept only a buffer that has exactly the format of `secure_boot.md`, section 5, and shall refuse any other without reading outside the buffer. | Test | groups P-01 to P-04 (the length sweep allocates each input at its exact size; run under AddressSanitizer and UndefinedBehaviorSanitizer with no finding, V-22) | verified (note 1) |
 | SECR-BOOT-0004 | No manifest field shall cause an acceptance or a counter change until the signature has verified; fields read earlier may only cause a refusal or select the verification key. | Test, Review | groups D-05 and D-08 | verified (note 1) |
 | SECR-BOOT-0005 | The boot shall verify the bytes that will execute, after copying them to execution memory. | Test | group D-01 (the `hash_misuse` check) | verified (note 1) |
 | SECR-BOOT-0006 | A counter shall advance only at commit, on the ground, and never by a failed or unverified boot. | Test | groups C-01, D-01 and S-01 | verified (notes 1 and 2) |
@@ -98,7 +98,7 @@ Where the evidence is recorded: `traceability/links/security.links`. A test link
 | ID | Statement | Method | Evidence | State |
 | :--- | :--- | :-: | :--- | :-: |
 | SECR-GW-0001 | The mission gateway shall accept only messages listed in the mission-bus ICD, with the exact word count and field ranges listed there. | Test | `test_gw_1553.c`, groups G-02, G-03 and G-04. The whole file passes: 4822 passed, 0 failed (commit `4e2a17b`, gcc 16.1.0 and MinGW 15.2.0). The count is for the file, not per group. | verified (note 3) |
-| SECR-GW-0002 | The mission gateway shall never write outside its output buffer, for any input. | Test, Analysis | groups G-05 and G-13. **A normal run does not show this; it needs a run under a memory sanitizer (`-fsanitize=address,undefined`), which is not done.** | stated, evidence written |
+| SECR-GW-0002 | The mission gateway shall never write outside its output buffer, for any input. | Test, Analysis | groups G-05 and G-13. Run under AddressSanitizer and UndefinedBehaviorSanitizer with no finding (V-21, one Linux toolchain, tests as written). A test result, not a proof for every input. | verified (note 3) |
 | SECR-GW-0003 | A rejected frame shall queue no record, produce no response and move exactly one counter. | Test | `test_gw_1553.c`, groups G-06 and G-13 | verified (note 3) |
 | SECR-GW-0004 | Gateway counters shall saturate at their maximum and shall never wrap to zero. | Test | group G-10 | verified (note 3) |
 | SECR-GW-0005 | A transmit response shall come only from a buffer loaded through the one-way copy, and shall be the "no data" pattern when that buffer is empty or older than the limit. | Test | groups G-08 and G-09 | verified (note 3) |

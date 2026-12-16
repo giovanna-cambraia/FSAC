@@ -41,12 +41,16 @@
 | V-18 | Trace check (`python traceability/trace_check.py`) | 0 errors, 198 IDs seen, 195 defined, 3 undefined |
 | V-19 | Private-key scan, working tree (one header pattern) | no match |
 | V-20 | Private-key scan, git history (same pattern) | no match |
+| V-21 | Sanitizer: mission gateway (`verification/run_sanitizers.sh`, WSL, AddressSanitizer and UndefinedBehaviorSanitizer) | 4822 passed, 0 failed, exit 0, no finding |
+| V-22 | Sanitizer: secure boot | 846 passed, 0 failed, exit 0, no finding |
+| V-23 | Sanitizer: sensor driver | 154 passed, 0 failed, exit 0, no finding |
 
 Notes:
 - The C tests use `-std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow`. The Ada tests use `gnatmake -gnat2012 -gnata -gnato`. `-gnata` is required (MD-10 depends on it).
 - The Ada and C test programs use `Ada.Text_IO` or the standard library, so they are built outside `fsac_core.gpr` and without `fsac.adc` on purpose. The flight configuration is V-01 to V-03.
 - The integration programs are built by `fsac_integration_tests.gpr` in `software/integration/tests/`.
 - V-18 changes when requirements are added or adopted (the six gateway proposals were adopted in v1).
+- V-21 to V-23 are run by `verification/run_sanitizers.sh` in WSL (Ubuntu, GCC 15.2.0, on the second machine), not by `run_campaign.sh`, and add no line to its 20-of-20 result. From Git Bash: `R=$(MSYS_NO_PATHCONV=1 wsl -e wslpath -u "$(pwd -W)")` then `MSYS_NO_PATHCONV=1 wsl -e bash -c 'tr -d "\r" < "$1/verification/run_sanitizers.sh" | bash -s -- "$1"' _ "$R"`.
 
 ## 3. Tool versions
 
@@ -100,3 +104,4 @@ Results of the individual runs of this phase, for reference (each at the commit 
 | :-: | :--- |
 | 1 | First version, from the runs of the first phase (V-01 to V-13). |
 | 2 | Renumbered to V-01 to V-20: consensus, actuator and the four integration programs added, boot coverage added, proof total 265, trace check 198 IDs. The campaign is run by one script. The literal key-scan pattern is no longer written in this file. Findings VF-6 to VF-9 added; VF-2 to VF-4 closed. |
+| 3 | Sanitizer runs added (V-21 to V-23, run by `run_sanitizers.sh` in WSL, outside the 20-run campaign). |

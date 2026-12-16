@@ -100,7 +100,7 @@ Evidence status as of this revision. "Tested" always means against the fakes and
 | Deterministic fuzz campaign, 200000 frames | T-01 | group G-13 | **tested**: fixed seed, no check failed |
 | A rejection only moves a counter (gateway half of the claim) | T-07 | groups G-06 and G-13 | **tested**; the first run found two wrong totals in the test (section 7.1) |
 | Structural coverage of `fsac_gw_1553.c` | | `gcov` | **tested**: 100 percent of 141 lines, 100 percent of 112 branches, 100 percent of 19 calls; no sanitizer run |
-| Run of the boot and gateway tests under a memory sanitizer | T-01 (`SECR-GW-0002`, `SECR-BOOT-0003`) | needs a Linux or WSL run | not done |
+| Run of the boot and gateway tests under a memory sanitizer | T-01 (`SECR-GW-0002`, `SECR-BOOT-0003`) | `verification/run_sanitizers.sh` (WSL, Ubuntu GCC 15.2.0) | **tested**: no finding in the gateway, boot and sensor tests |
 | MISRA tool check of `fsac_secure_boot` and `fsac_gw_1553` | | no tool run | not done |
 | Trace links for the security requirements | all | `traceability/links/security.links`, `traceability/trace_check.py` | **run**: 8 link files, 182 IDs seen, 173 defined, 9 undefined, 0 errors. The checker verifies links, not results, and is not a qualified tool |
 | Test that no gateway anomaly changes any mode or control output | T-07 (integration half) | integration test with `modes` | planned (Part 6 and later) |
