@@ -3,7 +3,8 @@
 # FSAC - Flight Stability Augmentation Computer
 # ===========================================================================
 # File        : verification/run_campaign.sh
-# Purpose     : Runs the whole verification campaign (V-01 .. V-20) in one go,
+# Purpose     : Runs the verification campaign (V-01 .. V-20, V-24, V-25; V-21 .. V-23
+#               are in run_sanitizers.sh) in one go,
 #               compares each result with its expected value, and prints the
 #               record: commit, tree state, tool versions, one line per run
 # Language    : bash (Git Bash on Windows, or Linux)
@@ -32,6 +33,8 @@ EXP_BOOT_COV="lines 100.00% of 121, branches 100.00% of 122, calls 100.00% of 38
 EXP_CORE="127/0";    EXP_SIG="206/0";     EXP_CONS="46/0";    EXP_ACT="59/0"
 EXP_CHAIN="28/0";    EXP_ISO="33/0";      EXP_CM="33/0";      EXP_LOOP="59/0"
 EXP_TRACE="errors 0; 198 seen, 195 defined, 3 undefined"
+EXP_VEC_SHA="3cf3978ca45358ec3f1ad14784fbc2588cffe133461cdc63957a9f3791ee09d8"
+EXP_VEC_CMP="agrees with reading B; 3/0"
 
 FAILS=0
 TOTAL=0
@@ -129,6 +132,26 @@ hit=$(grep -rIl -e "$PAT" . --exclude-dir=.git --exclude-dir=build --exclude=run
 report V-19 "key scan, tree" "no match" "${hit:-no match}"
 hist=$(git log --all -G"$PAT" --oneline -- . ':(exclude)verification/run_campaign.sh' ':(exclude)docs/07_cert_data/verification_campaign.md' 2>/dev/null | head -1)
 report V-20 "key scan, history" "no match" "${hist:-no match}"
+
+# V-24 / V-25: damper reference model (seed 1, 300 sequences, 60 frames) against the Ada damper
+VEC="$B/damper_vectors.csv"
+rm -f "$VEC"
+python verification/requirements_tests/reference_model.py --vectors "$VEC" --seed 1 --sequences 300 --frames 60 >/dev/null 2>&1
+got=$(sha256sum "$VEC" 2>/dev/null | awk '{print $1}')
+report V-24 "damper vectors, sha256" "$EXP_VEC_SHA" "${got:-no file}"
+
+cmp_vectors() {
+    mkdir -p "$B/obj_test_damper_vectors"
+    local out
+    out=$( ( cd software/core_spark/tests && gnatmake -f -gnat2012 -gnata -gnato -D "$B/obj_test_damper_vectors" \
+             -o "$B/test_damper_vectors" test_damper_vectors.adb $CORE_I >/dev/null 2>&1 \
+             && "$B/test_damper_vectors" "$VEC" ) 2>&1 )
+    local rd cn
+    rd=$(printf '%s\n' "$out" | sed -n 's/^agrees with reading: *//p' | head -1)
+    cn=$(printf '%s\n' "$out" | counts)
+    echo "agrees with reading ${rd:-?}; $cn"
+}
+report V-25 "damper vs model" "$EXP_VEC_CMP" "$(cmp_vectors)"
 
 echo
 echo "=== RECORD ==="

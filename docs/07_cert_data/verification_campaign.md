@@ -3,7 +3,7 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/07_cert_data/verification_campaign.md` |
-| Revision | 2 |
+| Revision | 4 |
 | Purpose | What is run, the exact command, the expected result, and the record of a run, with the commit and the tool versions |
 | Platform | Windows, Git Bash (MINGW64), work machine, repo at `~/projetos-dv/FSAC` |
 | Status | **A record of runs on the owner's machine. Not a certification record.** No run is independent |
@@ -44,13 +44,16 @@
 | V-21 | Sanitizer: mission gateway (`verification/run_sanitizers.sh`, WSL, AddressSanitizer and UndefinedBehaviorSanitizer) | 4822 passed, 0 failed, exit 0, no finding |
 | V-22 | Sanitizer: secure boot | 846 passed, 0 failed, exit 0, no finding |
 | V-23 | Sanitizer: sensor driver | 154 passed, 0 failed, exit 0, no finding |
+| V-24 | Damper reference model, vector generation (`reference_model.py --vectors build/campaign/damper_vectors.csv --seed 1 --sequences 300 --frames 60`, sha256 of the file) | `3cf3978ca45358ec3f1ad14784fbc2588cffe133461cdc63957a9f3791ee09d8` |
+| V-25 | Damper against the model (`test_damper_vectors` on that file) | agrees with reading B, 3 passed, 0 failed (18 000 frames, 0 differing under B, 627 under A) |
 
 Notes:
 - The C tests use `-std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow`. The Ada tests use `gnatmake -gnat2012 -gnata -gnato`. `-gnata` is required (MD-10 depends on it).
 - The Ada and C test programs use `Ada.Text_IO` or the standard library, so they are built outside `fsac_core.gpr` and without `fsac.adc` on purpose. The flight configuration is V-01 to V-03.
 - The integration programs are built by `fsac_integration_tests.gpr` in `software/integration/tests/`.
 - V-18 changes when requirements are added or adopted (the six gateway proposals were adopted in v1).
-- V-21 to V-23 are run by `verification/run_sanitizers.sh` in WSL (Ubuntu, GCC 15.2.0, on the second machine), not by `run_campaign.sh`, and add no line to its 20-of-20 result. From Git Bash: `R=$(MSYS_NO_PATHCONV=1 wsl -e wslpath -u "$(pwd -W)")` then `MSYS_NO_PATHCONV=1 wsl -e bash -c 'tr -d "\r" < "$1/verification/run_sanitizers.sh" | bash -s -- "$1"' _ "$R"`.
+- V-21 to V-23 are run by `verification/run_sanitizers.sh` in WSL (Ubuntu, GCC 15.2.0, on the second machine), not by `run_campaign.sh`, and add no line to the 22-run result of `run_campaign.sh` (V-01 to V-20, V-24, V-25). From Git Bash: `R=$(MSYS_NO_PATHCONV=1 wsl -e wslpath -u "$(pwd -W)")` then `MSYS_NO_PATHCONV=1 wsl -e bash -c 'tr -d "\r" < "$1/verification/run_sanitizers.sh" | bash -s -- "$1"' _ "$R"`.
+- V-24 and V-25 lock reading B of the anti-windup rule (HLR-CTL-0022, F-CTL-11 in HLR_CTL.md, listed there as F-11). If the damper ever agrees with A, with both, or with neither, V-25 fails. The model and the Ada share an author, so the independence is of reading, not of author. One seed only.
 
 ## 3. Tool versions
 
@@ -67,12 +70,13 @@ Results of the individual runs of this phase, for reference (each at the commit 
 | V-03 | 265 checks, all proved | working tree before `609c654` |
 | V-04, V-05, V-06 | 39, 154, 846 passed, 0 failed | `9e9dc40` |
 | V-07, V-08 | 4822 passed, 0 failed (first run 4820 passed, 2 failed, VF-1), coverage 100% | `4e2a17b` |
-| V-10, V-11 | 127 and 201 passed, 0 failed | `9e9dc40` |
+| V-10, V-11 | 127 and 201 passed, 0 failed (V-11 is now 206, see section 2) | `9e9dc40` |
 | V-12 | 46 passed, 0 failed | `b774ad6` |
 | V-13 | 59 passed, 0 failed | `609c654` |
 | V-14, V-15, V-16 | 28, 33, 33 passed, 0 failed | uncommitted at the time of the run |
 | V-17 | 59 passed, 0 failed | uncommitted at the time of the run |
 | V-18 | 0 errors, 198 seen, 189 defined, 9 undefined | `19af492` plus two files |
+| V-24, V-25 | Reading B, 3 passed, 0 failed, 22 of 22 runs as expected | working tree on top of `a4b8c08`, before the v1.2 commit |
 
 ## 5. Findings of the campaign
 
@@ -90,7 +94,7 @@ Results of the individual runs of this phase, for reference (each at the commit 
 
 ## 6. What this campaign does not cover
 
-1. **Sanitizer runs.** None. The shell has no sanitizer. Needed for `SECR-GW-0002` and `SECR-BOOT-0003`.
+1. **Sanitizer runs outside the three C units.** V-21 to V-23 cover the gateway, boot and sensor driver only. Nothing sanitized for the Ada side.
 2. **MISRA tool check.** None.
 3. **Structural coverage of the Ada core and of the sensor driver.** Only the gateway and boot files have figures.
 4. **WCET, timing, jitter, target hardware.** None exists.
@@ -105,3 +109,4 @@ Results of the individual runs of this phase, for reference (each at the commit 
 | 1 | First version, from the runs of the first phase (V-01 to V-13). |
 | 2 | Renumbered to V-01 to V-20: consensus, actuator and the four integration programs added, boot coverage added, proof total 265, trace check 198 IDs. The campaign is run by one script. The literal key-scan pattern is no longer written in this file. Findings VF-6 to VF-9 added; VF-2 to VF-4 closed. |
 | 3 | Sanitizer runs added (V-21 to V-23, run by `run_sanitizers.sh` in WSL, outside the 20-run campaign). |
+| 4 | V-24 and V-25 added (damper reference model, reading B locked). The campaign now has 22 runs. Header revision corrected. Section 4 and section 6 wording brought up to date (V-11 is 206, sanitizer limit narrowed). |
