@@ -21,8 +21,11 @@
    --       P      = Kq * e                           proportional term
    --       I'     = clamp (I + Ki_Dt * e,            integral term with
    --                      -I_lim, +I_lim)           position clamp
-   --                (not updated if the output is saturated and the error
-   --                 pushes further into the saturation: anti-windup)
+   --                (not updated if the demand P + I' is strictly beyond
+   --                 Out_Limit and the error has the same sign as the
+   --                 demand: anti-windup. The test uses I', the value
+   --                 after this frame's integrator step. A demand exactly
+   --                 at Out_Limit is not specified: see HLR-CTL-0022)
    --       u      = P + I'                           unlimited demand
    --       u_sat  = clamp (u, -Out_Limit, +Out_Limit)     position limit
    --       u_out  = last + clamp (u_sat - last,           surface rate limit
