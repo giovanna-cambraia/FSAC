@@ -6,7 +6,7 @@
 | Standards vocabulary | RTCA DO-326A / ED-202A (process), DO-356A / ED-203A (methods), DO-355 / ED-204 (continued airworthiness, named only) |
 | Scope | The airworthiness security work of the FSAC project: what is done, in what order, with what evidence |
 | Inputs | `security_architecture.md`, `TARA.md`, `docs/02_system/FHA.md`, `ICD_mission_bus.md`, `secure_boot.md`, `docs/03_requirements/requirements_index.md` |
-| Status | **Plan of a learning and portfolio project, with a record of the evidence so far (revision 3). There is no certification authority, no applicant and no aircraft programme behind it.** It uses the structure of a PSecAC so the work can be reviewed the way a real one would be. |
+| Status | **Plan of a learning and portfolio project, with a record of the evidence so far (revision 4). There is no certification authority, no applicant and no aircraft programme behind it.** It uses the structure of a PSecAC so the work can be reviewed the way a real one would be. |
 | Vocabulary note | The names of the DO-326A work products in section 4 are written as the author recalls them. Check them against your copy of the standard before quoting them anywhere. |
 
 ## 1. Purpose
@@ -49,7 +49,7 @@ The steps follow the DO-326A process. Names are as recalled (see the vocabulary 
 
 | Process step | Work product | File | State |
 | :--- | :--- | :--- | :-: |
-| Plan | This plan | `PSecAC.md` | written, revision 3 |
+| Plan | This plan | `PSecAC.md` | written, revision 4 |
 | Security scope definition | Scope | `security_architecture.md`, sections 2 to 4 | written |
 | Preliminary risk assessment (aircraft and system level) | Threat and risk assessment | `TARA.md`, revision 2 (severities taken from `FHA.md`) | written |
 | Security architecture | Measures and flows | `security_architecture.md`, section 5 | written |
@@ -96,10 +96,10 @@ Evidence status as of this revision. "Tested" always means against the fakes and
 | Anti-rollback and commit rules | T-09 | groups D-06, C-01, S-01 | **tested** |
 | Structural coverage of `fsac_secure_boot.c` | all of the above | `gcov` | **tested**: 100 percent of 121 lines, 100 percent of 122 branches |
 | Gateway parser tests per ICD row | T-01 to T-06 | `software/hal_c/tests/test_gw_1553.c`, groups G-02 to G-05, G-07 to G-12 | **tested**: 4822 passed, 0 failed (fake bus input) |
-| Length sweep with exact allocation | T-01 | group G-05 | **tested**; sanitizer run not done |
+| Length sweep with exact allocation | T-01 | group G-05 | **tested**; sanitizer run in the sanitizer row below (V-21, v1.1) |
 | Deterministic fuzz campaign, 200000 frames | T-01 | group G-13 | **tested**: fixed seed, no check failed |
 | A rejection only moves a counter (gateway half of the claim) | T-07 | groups G-06 and G-13 | **tested**; the first run found two wrong totals in the test (section 7.1) |
-| Structural coverage of `fsac_gw_1553.c` | | `gcov` | **tested**: 100 percent of 141 lines, 100 percent of 112 branches, 100 percent of 19 calls; no sanitizer run |
+| Structural coverage of `fsac_gw_1553.c` | | `gcov` | **tested**: 100 percent of 141 lines, 100 percent of 112 branches, 100 percent of 19 calls; sanitizer run in the sanitizer row below |
 | Run of the boot and gateway tests under a memory sanitizer | T-01 (`SECR-GW-0002`, `SECR-BOOT-0003`) | `verification/run_sanitizers.sh` (WSL, Ubuntu GCC 15.2.0) | **tested**: no finding in the gateway, boot and sensor tests |
 | MISRA tool check of `fsac_secure_boot` and `fsac_gw_1553` | | no tool run | not done |
 | Trace links for the security requirements | all | `traceability/links/security.links`, `traceability/trace_check.py` | **run**: 8 link files, 182 IDs seen, 173 defined, 9 undefined, 0 errors. The checker verifies links, not results, and is not a qualified tool |
@@ -229,7 +229,7 @@ Corrections requested during the writing of Part 5. A resent file closes an item
 | D-16 | `FHA.md`, section 8.1 | Replace the TARA mapping table with the corrected one | to confirm |
 | D-17 | `trace_check.py` | Search subfolders for link files (`rglob`), and the optional warning when no link file exists | to confirm |
 | D-18 | `test_gw_1553.c` | The per-call counter totals in group G-06 counted a rejection as moving two counters; the test totals were wrong, the code was not | closed (4822 checks pass) |
-| D-19 | `TARA.md`, section 6 | The gateway verification rows still say "written; the owner reports it passing"; they need the recorded run | open: resend `TARA.md`, revision 3, which changes them to "tested" |
+| D-19 | `TARA.md`, section 6 | The gateway verification rows still say "written; the owner reports it passing"; they need the recorded run | closed (per the handoff: `TARA.md` revision 3 says "tested"); confirm with the grep below |
 
 ## 12. Requirements
 
@@ -253,7 +253,7 @@ The IDs are defined in `docs/03_requirements/requirements_index.md`, section 4. 
 6. **Hardware security.** The Root of Trust, fuses and side channels belong to a hardware plan (`HW_PHAC`), not written here.
 7. **Penetration testing.** None is planned.
 8. **Tool qualification.** The trace checker, the test programs and the fakes are review aids. None is a qualified tool.
-9. **Static analysis by a MISRA tool, and sanitizer runs.** Neither is done (section 6).
+9. **Static analysis by a MISRA tool.** Not done (section 6). Sanitizer runs exist for the gateway, boot and sensor driver (V-21 to V-23, `run_sanitizers.sh`), and for nothing on the Ada side.
 
 ## 14. Revision history
 
@@ -262,3 +262,4 @@ The IDs are defined in `docs/03_requirements/requirements_index.md`, section 4. 
 | 1 | First version: plan only, all evidence "written". |
 | 2 | **Evidence statuses** changed to what ran: the boot code is tested (846 checks, 100 percent coverage, fake verifier), the gateway is written and reported passing, the trace checker and link file are run. **Section 6** gained the rows for coverage, the sanitizer run, the MISRA tool check, the key scan and the links. **Section 6.1** records the runs, the commit and the tool versions, and the unexplained GNATprove count. **Section 7.1** added: the defects found by running. **Section 5.2** gives today's example for each label. **Section 9** records the generated files that are not committed. **Section 11** brought up to date (D-01 to D-14) and extended (D-15 to D-17). **Section 8** moves the compliance documents to `docs/07_cert_data/` and says M2 is not done. |
 | 3 | **Section 6**: the gateway coverage row now has recorded numbers (141 lines, 112 branches, 19 calls), the trace row gives 8 link files and 182/173/9 IDs, the key-scan row is done (one pattern, tree and history empty, weak evidence). **Section 6.1**: the results table records the gateway coverage row, the trace row is updated, and the environment table names commit `4e2a17b`. **Section 7.1**: the G-06 row added (wrong per-call totals in the test, not the code). **Section 8**: M1 "done when" now includes the gateway coverage numbers. **Section 11**: D-13 extended (the ICD and PSecAC were also corrected), D-18 and D-19 added. **Section 9**: the key-scan sentence says the scan is done but is weak evidence. |
+| 4 | **Section 6**: the two "sanitizer run not done" notes now point to the sanitizer row (V-21 to V-23, v1.1). **Section 11**: D-19 closed. **Section 13**: item 9 now says only the MISRA tool run is not done. The numbers in sections 5.2 and 6.1 (218 checks, 201 tests) are the record at commit `4e2a17b` and were not updated; the current record is `verification_campaign.md` and the tag messages. |

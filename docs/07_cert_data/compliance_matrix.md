@@ -3,8 +3,8 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/07_cert_data/compliance_matrix.md` |
-| Revision | 2 |
-| Built from | The `HLR_*.md` files, `requirements_index.md` section 4, the link files, `verification_campaign.md` rev 2 |
+| Revision | 3 |
+| Built from | The `HLR_*.md` files, `requirements_index.md` section 4, the link files, `verification_campaign.md` rev 4 |
 | Objectives | **Not filled.** The objective lists (DO-178C, DO-326A) are not used in this version, by the owner's decision. The matrix names no objective, and no objective is shown as met |
 | Status | **A map from requirement areas to evidence, with the limits written by hand. Not a compliance claim** |
 
@@ -20,10 +20,10 @@
 
 | Area | IDs | Statements | Evidence on record | Limits (hand-written) |
 | :--- | :-: | :--- | :--- | :--- |
-| CTL, control laws | 34 | `HLR_CTL.md` rev 3 | Proof: `Step`, `Make_Params`, `Rebase`, gain schedule contracts. `test_core` 127/0. Chain: `test_chain` 28/0 | 0012 is a placeholder (no loader). 0020 to 0022 are test-only (the contracts do not pin the law). The integrator limit is never reached by a test. Negative saturation is tested only in the chain (CH-04). No reference model |
+| CTL, control laws | 34 | `HLR_CTL.md` rev 4 | Proof: `Step`, `Make_Params`, `Rebase`, gain schedule contracts. `test_core` 127/0. Chain: `test_chain` 28/0 | 0012 is a placeholder (no loader). 0020 to 0022 are test-only (the contracts do not pin the law), and 0020 to 0022 are also compared with an independent integer model: 18 000 frames, seed 1, 0 differing under reading B (V-24, V-25). The equality case of the anti-windup test is not covered (F-11). The integrator limit is never reached by a test. Negative saturation is tested only in the chain (CH-04) and by the randomized vectors. The model covers the damper law only, not `Rebase`, `Make_Params` or the gain schedule, and it shares an author with the code |
 | HSI, sensor driver (C) | 13 | `HLR_HSI.md` rev 2 | `test_sensor_ingest` 154/0, `test_bridge` 39/0. **No proof** (C code) | 0011 (single copy of the mailbox) has no test and no recorded inspection. No comparison of the C scaling with `Mul_Q` (F-HSI-3). The driver accepts 9.2 rad/s and the bridge stops it (F-HSI-1). No MISRA tool, no sanitizer |
-| MOD, mode logic | 16 | `HLR_MOD.md` rev 1 | Proof: `Update` (D1 to D4), `Reset`, `Scaled_Params`. `test_signal_mgmt` 201/0. Integration: `test_chain`, `test_consensus_modes`, `test_full_loop` | `Demand` and `Profile_Of` have no contract (F-MOD-1). Limits and scales are placeholders. A persistently unusable sensor may never be latched Failed (F-MOD-2, a question). `Mode_State` is a public record (F-MOD-3). The floor on `Kq` is never binding in a test (F-MOD-6) |
-| SIG, signal management | 48 | `HLR_SIG.md` rev 5 | Proof: `Median3`, `Midpoint`, `Vote`, `Cross_Check`, `Observer.Update`, `Voter.Step`. `test_signal_mgmt` 201/0 | F-SIG-14 (a reference that never expires at `Max_Age` 24) and F-SIG-16 (no clause says when `Aided` must be true) are open. See round 3 of the v1 plan |
+| MOD, mode logic | 16 | `HLR_MOD.md` rev 1 | Proof: `Update` (D1 to D4), `Reset`, `Scaled_Params`. `test_signal_mgmt` 206/0. Integration: `test_chain`, `test_consensus_modes`, `test_full_loop` | `Demand` and `Profile_Of` have no contract (F-MOD-1). Limits and scales are placeholders. A persistently unusable sensor may never be latched Failed (F-MOD-2, a question). `Mode_State` is a public record (F-MOD-3). The floor on `Kq` is never binding in a test (F-MOD-6) |
+| SIG, signal management | 48 | `HLR_SIG.md` rev 5 | Proof: `Median3`, `Midpoint`, `Vote`, `Cross_Check`, `Observer.Update`, `Voter.Step`. `test_signal_mgmt` 206/0 | F-SIG-14 is closed (the bound is 23, with a compile-time check, test OB-14). F-SIG-12 and F-SIG-16 are open (no `Predict` postcondition, no clause says when `Aided` must be true) |
 | NUM, fixed point | 15 (0007 to 0009 free) | `HLR_NUM.md` rev 2 | Proof: `Fixed_Math` contracts. `test_core` 127/0 | `To_Rate_Error` has no test (F-NUM-3) |
 | BRG, Ada/C bridge | 6 | `HLR_BRG.md` rev 1 | Proof: `To_Rate_Reading`, `Classify`. `test_bridge` 39/0 | Row 4 over row 5 of `Classify` is untested (F-BRG-1) |
 | CON, LRU consensus | 8 | `HLR_CON.md` rev 1 (ADR-001) | Proof: `Update` (K1 to K4), `Median`, `Reset`. `test_consensus` 46/0, which includes a model of the miscompare rule. Integration: `test_consensus_modes`, `test_full_loop` | **Placeholders.** The miscompare rule has no contract clause. The model has the same author as the code (F-CON-12). A three-way split latches both outer LRUs (F-CON-4). Three silent LRUs reach Fail_Passive in 3 frames after the limit (F-CON-11). No producer of the reports: no CCDL driver, no authentication, no synchronisation (`ICD_ccdl.md`, F-CCDL-1) |
@@ -56,7 +56,7 @@ State and evidence are those of `requirements_index.md`, section 4. All security
 1. Any objective being met. No objective list is used.
 2. Independence. No reviewer other than the author exists.
 3. Structural coverage of the Ada core. Only the gateway and boot files have figures.
-4. MISRA tool results, sanitizer results, WCET, timing, closed-loop stability, hardware.
+4. MISRA tool results, sanitizer results for anything on the Ada side, WCET, timing, closed-loop stability, hardware. Sanitizer runs exist only for the gateway, boot and sensor driver (V-21 to V-23).
 5. The correctness of the placeholder values. The consensus, actuator and mode limits are placeholders chosen for v1.
 
 ## 6. Revision history
@@ -65,3 +65,4 @@ State and evidence are those of `requirements_index.md`, section 4. All security
 | :-: | :--- |
 | 1 | First draft by area, objectives left empty. |
 | 2 | CON and ACT rows added. Integration section added. Checker counts removed. SIG row lists F-SIG-14 and F-SIG-16. Objective columns removed by the owner's decision. |
+| 3 | CTL row: reading B of the anti-windup rule locked by V-24 and V-25, HLR_CTL rev 4. SIG row: F-SIG-14 shown as closed. Test counts for `test_signal_mgmt` corrected to 206. Section 5 item 4 reworded: only the Ada side lacks sanitizer runs. |
