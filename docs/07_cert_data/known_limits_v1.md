@@ -74,5 +74,5 @@ Only this: at the tagged commit, `verification/run_campaign.sh` printed the resu
 | Revision | Change |
 | :-: | :--- |
 | 1 | First version, at the v1 tag. |
-| 3 | Equality case tested (V-26): limit V-5 and the control-laws row updated, F-12 added. |
 | 2 | At v1.2: limit V-5 closed with its remaining limits; F-11 of `HLR_CTL.md` (F-CTL-11) and F-NUM-4 recorded in section 4; baseline row updated. |
+| 3 | Equality case tested (V-26): limit V-5 and the control-laws row updated, F-12 added. |
