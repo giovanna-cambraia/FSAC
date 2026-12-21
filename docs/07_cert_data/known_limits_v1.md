@@ -3,7 +3,7 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/07_cert_data/known_limits_v1.md` |
-| Revision | 2 |
+| Revision | 3 |
 | Purpose | One place that says what the v1 baseline does not do, which findings are still open, and what closed them |
 | Baseline | The `v1` tag (`git show v1`), with additions at `v1.1` (sanitizer runs) and `v1.2` (damper reference model). The record of what ran is the message of each tag |
 | Status | **A statement of limits, not of compliance.** Read this before giving any weight to a pass in `verification_campaign.md` |
@@ -32,7 +32,7 @@ A learning and portfolio baseline of a flight-stability computer: a SPARK core (
 | V-2 | No MISRA tool run. Rule 15.5 (early returns) needs a deviation record | A tool run and a deviation register |
 | V-3 | Structural coverage only for `fsac_gw_1553.c` and `fsac_secure_boot.c`. None for the sensor driver or the Ada core | `gcov` on the C driver, an Ada coverage tool for the core |
 | V-4 | No object-code check. The release build exists, but object code is not compared with the source | A review of the generated code |
-| V-5 | The reference model of the control law (`verification/requirements_tests/reference_model.py`, written from the header and the statements, without the body) agrees with `Pitch_Rate_Damper.Step` on 18 000 frames (seed 1, 300 sequences, 0 differing under reading B, 627 under reading A). Campaign runs V-24 and V-25. **Closed in v1.2 for the damper law, with limits:** one seed; a demand exactly at Out_Limit is not covered (those sequences are dropped); `Rebase`, `Make_Params` and the gain schedule are not modelled; model, tests and code share an author | A second seed, vectors for the equality case, a model of `Rebase` and `Make_Params`, a model by someone else |
+| V-5 | The reference model of the control law (`verification/requirements_tests/reference_model.py`, written from the header and the statements, without the body) agrees with `Pitch_Rate_Damper.Step` on 18 000 frames (seed 1, 300 sequences, 0 differing under reading B, 627 under reading A). Campaign runs V-24 and V-25. **Closed in v1.2 for the damper law, with limits:** one seed; a demand exactly at Out_Limit is covered only on the first frame of each sequence (V-26, from the initial state), and there the model follows the body for the status (F-12); `Rebase`, `Make_Params` and the gain schedule are not modelled; model, tests and code share an author | A second seed, equality vectors mid-sequence with a non-zero integrator, a model of `Rebase` and `Make_Params`, a model by someone else |
 | V-6 | The models inside `test_consensus` and `test_actuator` share an author with the code (F-CON-12) | A model by someone else |
 | V-7 | The restrictions of `fsac.adc` apply to the core build and the proofs, not to the test programs (`fsac_core.gpr`). Whether object code under them was inspected is not recorded (F-SUB-2) | A recorded run of the release image |
 
@@ -46,7 +46,7 @@ A learning and portfolio baseline of a flight-stability computer: a SPARK core (
 | | F-MOD-6 | The gain floor on `Kq` is typed as a surface limit and is never the binding limit in any test | The floor's effect is untested |
 | Signal management | F-SIG-12, F-SIG-16 | `Predict` has no postcondition. No clause says when `Aided` must be true | A body that never aided would pass the proof. Only tests VT-05 and VT-11 would catch it |
 | | F-SIG-8, F-SIG-10 | The three-sensor decision, the two-sensor reference rule and the bucket arithmetic have no contract clause | Tested only |
-| Control laws | `HLR_CTL.md` F-5 to F-11 |Gain-schedule tests cover 5 of 8 breakpoints. The integrator clamp is never reached by a test. No test builds an invalid parameter set. Two separate floors act on `Kq` (F-9). The mode logic reverts on a different counter than the damper's hold counter (F-10). The header of the damper does not say which demand the anti-windup test uses; the body implements the demand after this frame's integrator step, and the equality case is unspecified (F-11, F-CTL-11). The Fixed_Math header cites an independent Python model that did not exist until the damper one (F-NUM-4) | See the file |
+| Control laws | `HLR_CTL.md` F-5 to F-11 |Gain-schedule tests cover 5 of 8 breakpoints. The integrator clamp is never reached by a test. No test builds an invalid parameter set. Two separate floors act on `Kq` (F-9). The mode logic reverts on a different counter than the damper's hold counter (F-10). The header of the damper does not say which demand the anti-windup test uses; the body implements the demand after this frame's integrator step, and the header's equality case is now stated (F-11, F-CTL-11). At a demand exactly at Out_Limit the integrator updates and the status is Nominal; the header and C6 do not say so (F-12). The Fixed_Math header cites an independent Python model that did not exist until the damper one (F-NUM-4) | See the file |
 | Numerics, bridge | F-NUM-2, F-NUM-3, F-BRG-1 | `To_Rate_Error` has no test. Row 4 over row 5 of `Classify` is untested | Small |
 | Sensor driver | F-HSI-1, F-HSI-3, F-HSI-4, F-HSI-6, F-HSI-7, F-HSI-8 | The driver accepts 9.2 rad/s and the bridge stops it. The C scaling is never compared with `Mul_Q`. The single copy of the mailbox is untested. The mailbox layout and limits are not compared with Ada. End to end covers flag and range faults only | See `HLR_HSI.md` |
 | Consensus | F-CON-2, F-CON-4, F-CON-6, F-CON-11, F-CON-13, F-CCDL-1 | After one LRU fails, nobody is latched by miscompare. A three-way split latches both outer LRUs. A frame without a reference restarts the divergence count. Three silent LRUs reach Fail_Passive 3 frames after the limit. **Silence is itself a latching trigger, so the CCDL is an availability path with no authentication** | A forged or flooded link can cause a failure. v1 does nothing against it |
@@ -74,4 +74,5 @@ Only this: at the tagged commit, `verification/run_campaign.sh` printed the resu
 | Revision | Change |
 | :-: | :--- |
 | 1 | First version, at the v1 tag. |
+| 3 | Equality case tested (V-26): limit V-5 and the control-laws row updated, F-12 added. |
 | 2 | At v1.2: limit V-5 closed with its remaining limits; F-11 of `HLR_CTL.md` (F-CTL-11) and F-NUM-4 recorded in section 4; baseline row updated. |

@@ -3,7 +3,7 @@
 # FSAC - Flight Stability Augmentation Computer
 # ===========================================================================
 # File        : verification/run_campaign.sh
-# Purpose     : Runs the verification campaign (V-01 .. V-20, V-24, V-25; V-21 .. V-23
+# Purpose     : Runs the verification campaign (V-01 .. V-20, V-24 .. V-26; V-21 .. V-23
 #               are in run_sanitizers.sh) in one go,
 #               compares each result with its expected value, and prints the
 #               record: commit, tree state, tool versions, one line per run
@@ -35,6 +35,7 @@ EXP_CHAIN="28/0";    EXP_ISO="33/0";      EXP_CM="33/0";      EXP_LOOP="59/0"
 EXP_TRACE="errors 0; 198 seen, 195 defined, 3 undefined"
 EXP_VEC_SHA="3cf3978ca45358ec3f1ad14784fbc2588cffe133461cdc63957a9f3791ee09d8"
 EXP_VEC_CMP="agrees with reading B; 3/0"
+EXP_EDGE_SHA="02e1795a8964844c4d08b254c70e8b1a6b9a1a75151712570ccfd304c5d94337"
 
 FAILS=0
 TOTAL=0
@@ -152,6 +153,15 @@ cmp_vectors() {
     echo "agrees with reading ${rd:-?}; $cn"
 }
 report V-25 "damper vs model" "$EXP_VEC_CMP" "$(cmp_vectors)"
+
+# V-26: exact-limit vectors (demand P + I' equal to Out_Limit on the first frame of each sequence)
+EDGE="$B/damper_edge_vectors.csv"
+rm -f "$EDGE"
+python verification/requirements_tests/reference_model.py --edge-vectors "$EDGE" --seed 1 --sequences 200 --frames 30 >/dev/null 2>&1
+got=$(sha256sum "$EDGE" 2>/dev/null | awk '{print $1}')
+report V-26 "damper edge vectors, sha256" "$EXP_EDGE_SHA" "${got:-no file}"
+VEC="$EDGE"
+report V-26b "damper vs model, edge" "$EXP_VEC_CMP" "$(cmp_vectors)"
 
 echo
 echo "=== RECORD ==="

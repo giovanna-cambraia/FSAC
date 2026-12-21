@@ -3,7 +3,7 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/07_cert_data/verification_campaign.md` |
-| Revision | 4 |
+| Revision | 5 |
 | Purpose | What is run, the exact command, the expected result, and the record of a run, with the commit and the tool versions |
 | Platform | Windows, Git Bash (MINGW64), work machine, repo at `~/projetos-dv/FSAC` |
 | Status | **A record of runs on the owner's machine. Not a certification record.** No run is independent |
@@ -46,13 +46,15 @@
 | V-23 | Sanitizer: sensor driver | 154 passed, 0 failed, exit 0, no finding |
 | V-24 | Damper reference model, vector generation (`reference_model.py --vectors build/campaign/damper_vectors.csv --seed 1 --sequences 300 --frames 60`, sha256 of the file) | `3cf3978ca45358ec3f1ad14784fbc2588cffe133461cdc63957a9f3791ee09d8` |
 | V-25 | Damper against the model (`test_damper_vectors` on that file) | agrees with reading B, 3 passed, 0 failed (18 000 frames, 0 differing under B, 627 under A) |
+| V-26 | Damper reference model, exact-limit vectors (`reference_model.py --edge-vectors build/campaign/damper_edge_vectors.csv --seed 1 --sequences 200 --frames 30`, sha256 of the file) | `02e1795a8964844c4d08b254c70e8b1a6b9a1a75151712570ccfd304c5d94337` |
+| V-26b | Damper against the model on the edge vectors (`test_damper_vectors`) | agrees with reading B, 3 passed, 0 failed (6000 frames, 0 differing under B, 242 under A). The first frame of each sequence has the demand exactly at Out_Limit |
 
 Notes:
 - The C tests use `-std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow`. The Ada tests use `gnatmake -gnat2012 -gnata -gnato`. `-gnata` is required (MD-10 depends on it).
 - The Ada and C test programs use `Ada.Text_IO` or the standard library, so they are built outside `fsac_core.gpr` and without `fsac.adc` on purpose. The flight configuration is V-01 to V-03.
 - The integration programs are built by `fsac_integration_tests.gpr` in `software/integration/tests/`.
 - V-18 changes when requirements are added or adopted (the six gateway proposals were adopted in v1).
-- V-21 to V-23 are run by `verification/run_sanitizers.sh` in WSL (Ubuntu, GCC 15.2.0, on the second machine), not by `run_campaign.sh`, and add no line to the 22-run result of `run_campaign.sh` (V-01 to V-20, V-24, V-25). From Git Bash: `R=$(MSYS_NO_PATHCONV=1 wsl -e wslpath -u "$(pwd -W)")` then `MSYS_NO_PATHCONV=1 wsl -e bash -c 'tr -d "\r" < "$1/verification/run_sanitizers.sh" | bash -s -- "$1"' _ "$R"`.
+- V-21 to V-23 are run by `verification/run_sanitizers.sh` in WSL (Ubuntu, GCC 15.2.0, on the second machine), not by `run_campaign.sh`, and add no line to the 24-run result of `run_campaign.sh` (V-01 to V-20, V-24 to V-26, with V-26b). From Git Bash: `R=$(MSYS_NO_PATHCONV=1 wsl -e wslpath -u "$(pwd -W)")` then `MSYS_NO_PATHCONV=1 wsl -e bash -c 'tr -d "\r" < "$1/verification/run_sanitizers.sh" | bash -s -- "$1"' _ "$R"`.
 - V-24 and V-25 lock reading B of the anti-windup rule (HLR-CTL-0022, F-CTL-11 in HLR_CTL.md, listed there as F-11). If the damper ever agrees with A, with both, or with neither, V-25 fails. The model and the Ada share an author, so the independence is of reading, not of author. One seed only.
 
 ## 3. Tool versions
@@ -110,3 +112,4 @@ Results of the individual runs of this phase, for reference (each at the commit 
 | 2 | Renumbered to V-01 to V-20: consensus, actuator and the four integration programs added, boot coverage added, proof total 265, trace check 198 IDs. The campaign is run by one script. The literal key-scan pattern is no longer written in this file. Findings VF-6 to VF-9 added; VF-2 to VF-4 closed. |
 | 3 | Sanitizer runs added (V-21 to V-23, run by `run_sanitizers.sh` in WSL, outside the 20-run campaign). |
 | 4 | V-24 and V-25 added (damper reference model, reading B locked). The campaign now has 22 runs. Header revision corrected. Section 4 and section 6 wording brought up to date (V-11 is 206, sanitizer limit narrowed). |
+| 5 | V-26 and V-26b added (exact-limit vectors). The campaign now has 24 runs. At equality the integrator updates and the status is Nominal (F-12 in HLR_CTL.md); the model follows the body for the status, so it is not independent there. |

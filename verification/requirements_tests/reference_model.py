@@ -31,8 +31,11 @@
 #   Invalid input: the command is the previous one, the integrator is
 #   unchanged, the status is Input_Invalid, the hold counter goes up by one up
 #   to 24. A valid frame sets the hold counter to zero.
-#   Status of a valid frame: Saturated when |u_out| = Out_Limit; else
-#   Rate_Limited when the rate limiter changed the command; else Nominal.
+#   Status of a valid frame: Rate_Limited when the rate limiter changed the
+#   command; else Saturated when the demand u is strictly beyond Out_Limit;
+#   else Nominal. At a demand exactly equal to Out_Limit the status is
+#   Nominal: the header does not say so, the body does (F-12), so the model
+#   follows the body there and is not independent on that point.
 #
 # THE TWO READINGS OF "THE OUTPUT IS SATURATED" (the text does not decide)
 #   A  the demand before this frame's integrator step, P + I, is beyond the
@@ -145,10 +148,10 @@ def step(state, p, qcmd, qmeas, valid, reading):
     delta = clamp(sub_sat(u_sat, last), -p.rate, p.rate)
     out = add_sat(last, delta)
 
-    if abs(out) == p.out:
-        status = "S"
-    elif out != u_sat:
+    if out != u_sat:
         status = "R"
+    elif abs(u) > p.out:
+        status = "S"
     else:
         status = "N"
     return (new_i, out, 0), (out, status), at_limit, frozen
@@ -344,6 +347,57 @@ def write_vectors(path, seed, nseq, nframes):
     return True
 
 
+def edge_sequence(rng, nframes):
+    """First frame: P + I' is exactly +-Out_Limit (reading B), from the
+    initial state, with ki > 0 and a non-zero integrator step, so freezing
+    and updating differ. Then random frames."""
+    while True:
+        qm = rng.randint(-12000, 12000)
+        qc = rng.randint(-12000, 12000)
+        e = qc - qm
+        if e == 0:
+            continue
+        kq = rng.randint(1, 200000)
+        ki = rng.randint(1, 5000)
+        ilim = rng.randint(1, INT_AUTH)
+        pterm = mul_q(kq, e)
+        cand = clamp(mul_q(ki, e), -ilim, ilim)
+        if cand == 0 or sign(pterm) != sign(e) or sign(cand) != sign(e):
+            continue
+        out = abs(add_sat(pterm, cand))
+        rate = rng.choice([rng.randint(1, 5000), 3277])
+        prm = Params(kq, ki, out, ilim, rate)
+        if out <= SURF_MAX and params_ok(prm):
+            return prm, [(qc, qm, True)] + random_frames(rng, nframes - 1)
+
+
+def write_edge_vectors(path, seed, nseq, nframes):
+    rng = random.Random(seed)
+    lines = []
+    differ = 0
+    for kept in range(1, nseq + 1):
+        prm, frames = edge_sequence(rng, nframes)
+        res, _stats = run_both(prm, frames)
+        lines.append("S,%d,%d,%d,%d,%d,%d" % (kept, prm.kq, prm.ki, prm.out, prm.ilim, prm.rate))
+        for k, (fr, a, b) in enumerate(zip(frames, res["A"], res["B"]), 1):
+            qc, qm, v = fr
+            lines.append("F,%d,%d,%d,%d,%d,%d,%d,%d,%s,%d,%d,%d,%s" %
+                         ((kept, k, qc, qm, 1 if v else 0) + a + b))
+            differ += 1 if a != b else 0
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    data = "\n".join(lines) + "\n"
+    with open(path, "w", newline="\n") as fh:
+        fh.write(data)
+    print("wrote %s" % path)
+    print("edge vectors: seed %d, sequences %d, frames %d (first frame of each is exactly at the limit)"
+          % (seed, nseq, nseq * nframes))
+    print("frames where the two readings give different outputs: %d" % differ)
+    print("sha256 %s" % hashlib.sha256(data.encode("ascii")).hexdigest())
+    return True
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="FSAC damper reference model")
     ap.add_argument("--selftest", action="store_true")
@@ -351,9 +405,10 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--sequences", type=int, default=300)
     ap.add_argument("--frames", type=int, default=60)
+    ap.add_argument("--edge-vectors", default=None, help="write exact-limit vectors to this file")
     args = ap.parse_args(argv)
 
-    if not args.selftest and not args.vectors:
+    if not args.selftest and not args.vectors and not args.edge_vectors:
         ap.print_help()
         return 2
     ok = True
@@ -361,6 +416,8 @@ def main(argv=None):
         ok = selftest() and ok
     if args.vectors:
         ok = write_vectors(args.vectors, args.seed, args.sequences, args.frames) and ok
+    if args.edge_vectors:
+        ok = write_edge_vectors(args.edge_vectors, args.seed, args.sequences, args.frames) and ok
     return 0 if ok else 1
 
 
