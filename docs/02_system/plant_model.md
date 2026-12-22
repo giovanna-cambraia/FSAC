@@ -3,7 +3,7 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/02_system/plant_model.md` |
-| Revision | 2 |
+| Revision | 3 |
 | Purpose | A small integer plant that lets the real damper be run in a closed loop, to give first numbers for FC-16 (lower gain margin), F-INT-1 and F-ACT-3 |
 | Consumers | `FHA.md` (FHA-OI-1), `known_limits_v1.md` (L-4), `verification/mil/` (not yet written) |
 | Status | **Design note. No code exists yet. Every coefficient is invented. Not an airframe model** |
@@ -53,6 +53,15 @@ Open loop, the continuous poles are +1 and -3 /s: one unstable pole, doubling ti
 | P-4 | A mode change as in `test_chain` | the response to the 9831 and 6553 raw surface steps (F-INT-1) |
 | P-5 | A tracking-threshold run with a lagged feedback | how often the monitor threshold of 13 107 raw would trip (F-ACT-3) |
 
+### 5.1 Results of P-2 to P-4 (read, not margins)
+
+All with the placeholders of section 3, the one-frame lag, and `alpha0` = 6554 unless stated. Programs: `test_plant_loop.adb` (P-2, P-3), `test_plant_modes.adb` (P-4). Neither is in the campaign yet.
+
+- **P-2.** The Ada plant reproduces the P-1 trace bit for bit (alpha 23838, q 47676 at frame 400). The real damper at Kq 2.0 holds: alpha falls to 1011 at frame 400, peak command 2828 raw, so no limit was reached.
+- **P-3 (full ADR-012 profile scaled by s: Kq, Ki_Dt, Out_Limit, Rate_Limit).** At 400 frames every scale from 100% to 10% looked stable and 5% diverged. The 2000-frame run corrected that: 20% and 15% keep falling (alpha 469 and 1651 at frame 2000), 10% fell then rose slightly (4701 at 1000, 4758 at 2000, **unresolved**), 5% diverges (12335, 162576, 23297064 at 400, 1000, 2000). No margin number is recorded. The hand estimate of section 6 (about 19 percent) did not match, and the reason is not established.
+- **P-4 (Normal 1..30, Degraded_2 31..60, Direct from 61, 5 kPa, gains from `Schedule_Gain` and `Scaled_Params`).** The command steps at the mode changes are 454 and 389 raw at alpha0 6554, and 1814 and 1550 at alpha0 26214, against 9831 and 6553 in `test_chain`. `Rebase` clamped nothing. The open-loop figures are therefore an upper bound, reached only with the command on the old limit. A disturbance large enough to reach it was not tried. Alpha at frame 400 is 435 and 4355, so Direct converges.
+- **Not run:** P-5 (tracking threshold with a lagged feedback, F-ACT-3).
+
 ## 6. Hand estimate, and what P-1 checked
 
 Starting from q = 0 is not the unstable eigenvector (q = 2 alpha). It is an equal mix of the unstable mode (q = 2 alpha, growth e^t) and the stable mode (q = -2 alpha, decay e^-3t), so alpha(t) = (alpha0 / 2) (e^t + e^-3t). Alpha reaches twice alpha0 near frame 280, not 138. P-1 checked this formula against the integer plant (section 5).
@@ -79,3 +88,4 @@ Ignoring the lag, the rate limit and the position limit, with u = Kq * e the clo
 | :-: | :--- |
 | 1 | First version: two-state integer short-period model, placeholders, planned runs P-1 to P-5. |
 | 2 | P-1 run and passed at alpha0 = 6554. Mode mix corrected (the doubling is near frame 280). Truncation bias added as limit 8. Source of Kq = 2.0 stated. |
+| 3 | Results of P-2, P-3 (with the 2000-frame run) and P-4 recorded in section 5.1. 10 percent left unresolved. No margin recorded. |
