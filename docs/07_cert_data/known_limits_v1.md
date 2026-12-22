@@ -3,7 +3,7 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/07_cert_data/known_limits_v1.md` |
-| Revision | 4 |
+| Revision | 5 |
 | Purpose | One place that says what the v1 baseline does not do, which findings are still open, and what closed them |
 | Baseline | The `v1` tag (`git show v1`), with additions at `v1.1` (sanitizer runs) and `v1.2` (damper reference model). The record of what ran is the message of each tag |
 | Status | **A statement of limits, not of compliance.** Read this before giving any weight to a pass in `verification_campaign.md` |
@@ -51,7 +51,7 @@ A learning and portfolio baseline of a flight-stability computer: a SPARK core (
 | Sensor driver | F-HSI-1, F-HSI-3, F-HSI-4, F-HSI-6, F-HSI-7, F-HSI-8 | The driver accepts 9.2 rad/s and the bridge stops it. The C scaling is never compared with `Mul_Q`. The single copy of the mailbox is untested. The mailbox layout and limits are not compared with Ada. End to end covers flag and range faults only | See `HLR_HSI.md` |
 | Consensus | F-CON-2, F-CON-4, F-CON-6, F-CON-11, F-CON-13, F-CCDL-1 | After one LRU fails, nobody is latched by miscompare. A three-way split latches both outer LRUs. A frame without a reference restarts the divergence count. Three silent LRUs reach Fail_Passive 3 frames after the limit. **Silence is itself a latching trigger, so the CCDL is an availability path with no authentication** | A forged or flooded link can cause a failure. v1 does nothing against it |
 | | `ICD_ccdl.md` OI-1 to OI-6 | No clock synchronisation, no real latency, no authentication, no physical layer | The consensus has no producer |
-| Actuator | F-ACT-1 to F-ACT-4 | With two usable LRUs the vote can be wrong by half their gap. Three LRUs can vote on different inputs if one CCDL frame is lost. The tracking threshold has no plant lag behind it. A failed feedback sensor degrades the mode after 10 frames | The real summing and the real actuator are not designed |
+| Actuator | F-ACT-1 to F-ACT-4 | With two usable LRUs the vote can be wrong by half their gap. Three LRUs can vote on different inputs if one CCDL frame is lost. The tracking threshold has no plant lag behind it. A failed feedback sensor degrades the mode after 10 frames | The real summing and the real actuator are not designed. **F-ACT-3 partial evidence (P-5, isolated):** with a first-order lag between command and feedback on the placeholder plant, the monitor tolerated 80 ms for commands up to 22624 raw and latched at 160 ms with the largest command (`plant_model.md` rev 4). Not a margin of any actuator; the consistent loop is not run |
 | Integration | F-INT-1 | At a mode change the surface command steps by 9831 and 6553 against new rate limits of 2293 and 1638 (observed in `test_chain`, open loop with the command on the limit). With the placeholder plant in the loop the steps are 454 and 389 raw (alpha0 6554) and 1814 and 1550 (alpha0 26214), and `Rebase` clamps nothing, so 9831 and 6553 are an upper bound. A disturbance large enough to reach it was not tried | A design question for the FHA |
 | | F-INT-3, F-INT-4 | The gateway isolation test shows the harness only. Every integration test shares one damper among the three LRUs | Real isolation needs the memory map. A failed LRU never changes the damper |
 | System | F-SYS-1, F-SYS-2, F-SYS-3, F-SYS-5, F-SYS-6 | 24 frames equals 120 ms, not "below". `Sensors_Per_Measurement` is declared twice. The jitter pragma allows 50 us against a 25 us requirement. The three-LRU and three-sensor assumptions are unchecked outside the consensus. The `fsac.ads` TRACEABILITY comment lacks the `HLR-SYS` IDs | Each is a build-time check or a comment |
@@ -77,3 +77,4 @@ Only this: at the tagged commit, `verification/run_campaign.sh` printed the resu
 | 2 | At v1.2: limit V-5 closed with its remaining limits; F-11 of `HLR_CTL.md` (F-CTL-11) and F-NUM-4 recorded in section 4; baseline row updated. |
 | 3 | Equality case tested (V-26): limit V-5 and the control-laws row updated, F-12 added. |
 | 4 | Plant model results (P-1 to P-4) added to L-4 and to the F-INT-1 row. F-ACT-3 stays open: P-5 is not run. |
+| 5 | P-5 (isolated) result added to the actuator row. F-ACT-3 stays open. |
