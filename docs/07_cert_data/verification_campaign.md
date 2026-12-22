@@ -3,7 +3,7 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/07_cert_data/verification_campaign.md` |
-| Revision | 6 |
+| Revision | 7 |
 | Purpose | What is run, the exact command, the expected result, and the record of a run, with the commit and the tool versions |
 | Platform | Windows, Git Bash (MINGW64), work machine, repo at `~/projetos-dv/FSAC` |
 | Status | **A record of runs on the owner's machine. Not a certification record.** No run is independent |
@@ -51,13 +51,14 @@
 | V-27 | Plant model, run P-1 (`verification/mil/plant_model.py`, defaults: alpha0 6554, 400 frames, sha256 of the trace) | `ce4df66a5e112e284a18f0f27d2d8579e16e7bd44b45d917a1c265fd46003615` |
 | V-28 | Integration: `test_plant_loop` (open loop equals the P-1 trace bit for bit, closed loop at scale 1.0, sweep without saturation) | 6 passed, 0 failed. The sweep table is read, not judged |
 | V-29 | Integration: `test_plant_modes` (mode changes with the plant in the loop) | 4 passed, 0 failed. The step sizes are read, not judged |
+| V-30 | Integration: `test_plant_actuator` (P-5, isolated: monitor against a lagged feedback) | 2 passed, 0 failed. Locked for reproducibility only; the gap and latching table is read, not judged |
 
 Notes:
 - The C tests use `-std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow`. The Ada tests use `gnatmake -gnat2012 -gnata -gnato`. `-gnata` is required (MD-10 depends on it).
 - The Ada and C test programs use `Ada.Text_IO` or the standard library, so they are built outside `fsac_core.gpr` and without `fsac.adc` on purpose. The flight configuration is V-01 to V-03.
 - The integration programs are built by `fsac_integration_tests.gpr` in `software/integration/tests/`.
 - V-18 changes when requirements are added or adopted (the six gateway proposals were adopted in v1).
-- V-21 to V-23 are run by `verification/run_sanitizers.sh` in WSL (Ubuntu, GCC 15.2.0, on the second machine), not by `run_campaign.sh`, and add no line to the 27-run result of `run_campaign.sh` (V-01 to V-20, V-24 to V-29, with V-26b). From Git Bash: `R=$(MSYS_NO_PATHCONV=1 wsl -e wslpath -u "$(pwd -W)")` then `MSYS_NO_PATHCONV=1 wsl -e bash -c 'tr -d "\r" < "$1/verification/run_sanitizers.sh" | bash -s -- "$1"' _ "$R"`.
+- V-21 to V-23 are run by `verification/run_sanitizers.sh` in WSL (Ubuntu, GCC 15.2.0, on the second machine), not by `run_campaign.sh`, and add no line to the 28-run result of `run_campaign.sh` (V-01 to V-20, V-24 to V-30, with V-26b). From Git Bash: `R=$(MSYS_NO_PATHCONV=1 wsl -e wslpath -u "$(pwd -W)")` then `MSYS_NO_PATHCONV=1 wsl -e bash -c 'tr -d "\r" < "$1/verification/run_sanitizers.sh" | bash -s -- "$1"' _ "$R"`.
 - V-24 and V-25 lock reading B of the anti-windup rule (HLR-CTL-0022, F-CTL-11 in HLR_CTL.md, listed there as F-11). If the damper ever agrees with A, with both, or with neither, V-25 fails. The model and the Ada share an author, so the independence is of reading, not of author. One seed only.
 
 ## 3. Tool versions
@@ -117,3 +118,4 @@ Results of the individual runs of this phase, for reference (each at the commit 
 | 4 | V-24 and V-25 added (damper reference model, reading B locked). The campaign now has 22 runs. Header revision corrected. Section 4 and section 6 wording brought up to date (V-11 is 206, sanitizer limit narrowed). |
 | 5 | V-26 and V-26b added (exact-limit vectors). The campaign now has 24 runs. At equality the integrator updates and the status is Nominal (F-12 in HLR_CTL.md); the model follows the body for the status, so it is not independent there. |
 | 6 | V-27 to V-29 added (plant model P-1 trace, `test_plant_loop`, `test_plant_modes`). The campaign now has 27 runs. They lock the arithmetic and the reproducibility of the placeholder plant. The sweep and the mode-change steps are results to read; no margin is recorded (10 percent unresolved). |
+| 7 | V-30 added (`test_plant_actuator`, P-5 isolated). The campaign now has 28 runs. Only reproducibility is locked; F-ACT-3 stays open. |

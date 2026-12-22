@@ -3,7 +3,7 @@
 # FSAC - Flight Stability Augmentation Computer
 # ===========================================================================
 # File        : verification/run_campaign.sh
-# Purpose     : Runs the verification campaign (V-01 .. V-20, V-24 .. V-29; V-21 .. V-23
+# Purpose     : Runs the verification campaign (V-01 .. V-20, V-24 .. V-30; V-21 .. V-23
 #               are in run_sanitizers.sh) in one go,
 #               compares each result with its expected value, and prints the
 #               record: commit, tree state, tool versions, one line per run
@@ -38,6 +38,7 @@ EXP_VEC_CMP="agrees with reading B; 3/0"
 EXP_EDGE_SHA="02e1795a8964844c4d08b254c70e8b1a6b9a1a75151712570ccfd304c5d94337"
 EXP_PLANT_SHA="ce4df66a5e112e284a18f0f27d2d8579e16e7bd44b45d917a1c265fd46003615"
 EXP_PLANT_LOOP="6/0";  EXP_PLANT_MODES="4/0"
+EXP_PLANT_ACT="2/0"
 
 FAILS=0
 TOTAL=0
@@ -116,7 +117,7 @@ report V-11 "test_signal_mgmt"  "$EXP_SIG"  "$(ada_test software/core_spark/test
 report V-12 "test_consensus"    "$EXP_CONS" "$(ada_test software/core_spark/tests test_consensus "$CORE_I -I../src/consensus")"
 report V-13 "test_actuator"     "$EXP_ACT"  "$(ada_test software/core_spark/tests test_actuator "$CORE_I -I../src/consensus -I../src/actuator")"
 
-( cd software/integration/tests && rm -f ./test_chain.exe ./test_gateway_isolation.exe ./test_consensus_modes.exe ./test_full_loop.exe ./test_plant_loop.exe ./test_plant_modes.exe \
+( cd software/integration/tests && rm -f ./test_chain.exe ./test_gateway_isolation.exe ./test_consensus_modes.exe ./test_full_loop.exe ./test_plant_loop.exe ./test_plant_modes.exe ./test_plant_actuator.exe \
   && gprbuild -P fsac_integration_tests.gpr -f >/dev/null 2>&1 )
 run_int() { ( cd software/integration/tests && "./$1" ) 2>&1 | counts; }
 report V-14 "test_chain"             "$EXP_CHAIN" "$(run_int test_chain)"
@@ -125,6 +126,7 @@ report V-16 "test_consensus_modes"   "$EXP_CM"    "$(run_int test_consensus_mode
 report V-17 "test_full_loop"         "$EXP_LOOP"  "$(run_int test_full_loop)"
 report V-28 "test_plant_loop"        "$EXP_PLANT_LOOP"  "$(run_int test_plant_loop)"
 report V-29 "test_plant_modes"       "$EXP_PLANT_MODES" "$(run_int test_plant_modes)"
+report V-30 "test_plant_actuator"    "$EXP_PLANT_ACT"   "$(run_int test_plant_actuator)"
 
 out=$(python traceability/trace_check.py 2>&1)
 errs=$(printf '%s\n' "$out" | awk '/^Errors:/ { print $2 }')
