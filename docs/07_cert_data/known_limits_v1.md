@@ -3,7 +3,7 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/07_cert_data/known_limits_v1.md` |
-| Revision | 3 |
+| Revision | 4 |
 | Purpose | One place that says what the v1 baseline does not do, which findings are still open, and what closed them |
 | Baseline | The `v1` tag (`git show v1`), with additions at `v1.1` (sanitizer runs) and `v1.2` (damper reference model). The record of what ran is the message of each tag |
 | Status | **A statement of limits, not of compliance.** Read this before giving any weight to a pass in `verification_campaign.md` |
@@ -19,7 +19,7 @@ A learning and portfolio baseline of a flight-stability computer: a SPARK core (
 | L-1 | **No claim of certification.** There is no authority, no applicant and no aircraft programme. No objective list of any standard is used |
 | L-2 | **One author.** The code, the HLR statements, the tests and the models inside the tests were written by the same author with an AI assistant. A passing test shows the code does what its author expected. It is not an independent check. `HLR_*.md` section 1 says so for every area |
 | L-3 | **Every number that matters is a placeholder:** gains, limits, thresholds, persistence limits, mode scales, the gain floor, the vote and monitor limits, the observer model, the message set of the mission bus, and the rates. None comes from an airframe or a safety analysis |
-| L-4 | **No plant.** Closed-loop stability, gain and phase margins and the lower gain margin of the reduced modes are not computed (FHA FC-16). The integration tests use a one-frame lag, not an airframe |
+| L-4 | **No plant.** Closed-loop stability, gain and phase margins and the lower gain margin of the reduced modes are not computed (FHA FC-16). The integration tests use a one-frame lag, not an airframe. **Partial evidence since v1.3:** a two-state integer placeholder plant (`docs/02_system/plant_model.md` rev 3, `test_plant_loop.adb`, `test_plant_modes.adb`) shows the real damper holding it at 100 percent and at the 70 and 50 percent mode scales, and diverging at 5 percent. 10 percent is unresolved. Every coefficient is invented, so this is behaviour on a placeholder, not a margin of any aircraft. The runs are not in the campaign |
 | L-5 | **No timing.** No schedule, WCET analysis, jitter or on-target measurement exists. `SYS-TIM-0001 .. 0003` are constants and consistency checks |
 | L-6 | **Security evidence is against fakes.** The boot tests use a fake verifier. The Root of Trust, the crypto library and the signing facility are assumptions. The gateway tests use a fake bus |
 | L-7 | **No hardware.** No FPGA, LRU, sensor, actuator, output-enable register, BSP or last-chance handler exists |
@@ -52,7 +52,7 @@ A learning and portfolio baseline of a flight-stability computer: a SPARK core (
 | Consensus | F-CON-2, F-CON-4, F-CON-6, F-CON-11, F-CON-13, F-CCDL-1 | After one LRU fails, nobody is latched by miscompare. A three-way split latches both outer LRUs. A frame without a reference restarts the divergence count. Three silent LRUs reach Fail_Passive 3 frames after the limit. **Silence is itself a latching trigger, so the CCDL is an availability path with no authentication** | A forged or flooded link can cause a failure. v1 does nothing against it |
 | | `ICD_ccdl.md` OI-1 to OI-6 | No clock synchronisation, no real latency, no authentication, no physical layer | The consensus has no producer |
 | Actuator | F-ACT-1 to F-ACT-4 | With two usable LRUs the vote can be wrong by half their gap. Three LRUs can vote on different inputs if one CCDL frame is lost. The tracking threshold has no plant lag behind it. A failed feedback sensor degrades the mode after 10 frames | The real summing and the real actuator are not designed |
-| Integration | F-INT-1 | At a mode change the surface command steps by 9831 and 6553 against new rate limits of 2293 and 1638 (observed in `test_chain`) | A design question for the FHA |
+| Integration | F-INT-1 | At a mode change the surface command steps by 9831 and 6553 against new rate limits of 2293 and 1638 (observed in `test_chain`, open loop with the command on the limit). With the placeholder plant in the loop the steps are 454 and 389 raw (alpha0 6554) and 1814 and 1550 (alpha0 26214), and `Rebase` clamps nothing, so 9831 and 6553 are an upper bound. A disturbance large enough to reach it was not tried | A design question for the FHA |
 | | F-INT-3, F-INT-4 | The gateway isolation test shows the harness only. Every integration test shares one damper among the three LRUs | Real isolation needs the memory map. A failed LRU never changes the damper |
 | System | F-SYS-1, F-SYS-2, F-SYS-3, F-SYS-5, F-SYS-6 | 24 frames equals 120 ms, not "below". `Sensors_Per_Measurement` is declared twice. The jitter pragma allows 50 us against a 25 us requirement. The three-LRU and three-sensor assumptions are unchecked outside the consensus. The `fsac.ads` TRACEABILITY comment lacks the `HLR-SYS` IDs | Each is a build-time check or a comment |
 | | F-SUB-3, F-SUB-4 | No target last-chance handler. `fsac_core.gpr` cites `tests/fsac_tests.gpr`, which does not exist | |
@@ -76,3 +76,4 @@ Only this: at the tagged commit, `verification/run_campaign.sh` printed the resu
 | 1 | First version, at the v1 tag. |
 | 2 | At v1.2: limit V-5 closed with its remaining limits; F-11 of `HLR_CTL.md` (F-CTL-11) and F-NUM-4 recorded in section 4; baseline row updated. |
 | 3 | Equality case tested (V-26): limit V-5 and the control-laws row updated, F-12 added. |
+| 4 | Plant model results (P-1 to P-4) added to L-4 and to the F-INT-1 row. F-ACT-3 stays open: P-5 is not run. |
