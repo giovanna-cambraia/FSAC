@@ -25,3 +25,4 @@ test_sensor_ingest.exe
 
 # Ignore documentation files
 FSAC.md
+__pycache__/
