@@ -101,7 +101,7 @@ Method vocabulary and states are those of `HLR_CTL.md`. Evidence: GNATprove, 218
 
 | ID | Finding | Suggested action |
 | :-: | :--- | :--- |
-| F-NUM-1 | The "Test notes" of `fsac-fixed_math.ads` say the expected values come from an independent Python reference model in `verification/requirements_tests/`. The model does not exist, and the tests are in `test_core.adb` with hand-derived values. | Reword the comment, or write the model (same item as F-8 of `HLR_CTL.md`) |
+| F-NUM-1 | The "Test notes" of `fsac-fixed_math.ads` say the expected values come from an independent Python reference model in `verification/requirements_tests/`. The model does not exist, and the tests are in `test_core.adb` with hand-derived values. | **Partly closed after v1.2:** `verification/requirements_tests/reference_model.py` now exists and agrees with the Ada damper on 24 000 frames. It models `Mul_Q`, `Add_Sat` and `Sub_Sat` (from tests N-01 to N-05), not `Saturate`, `Clamp`, `Neg`, `Abs_Q` or the `To_*` conversions, and it shares an author with the code. Reword the header to name it and its scope, or write a `Fixed_Math` model (same item as F-8 of `HLR_CTL.md`) |
 | F-NUM-2 | The same notes promise corner coverage that the tests do not give (note 3). | Add the missing checks to group N, or reword the note |
 | F-NUM-3 | `To_Rate_Error` has no test at all. | Add three checks (inside, below, above) |
 | F-NUM-4 | Three usage rules are stated in comments and checked by nothing (note 8). | Record a search of the core sources as an inspection, or add a restriction if one can express it |
@@ -123,3 +123,4 @@ Link to `HLR_CTL.md`: finding F-4 there (Ki_Dt >= 0 in the header, not in the pr
 | :-: | :--- |
 | 1 | First version: statements 0010 to 0018, derived from `fsac-fixed_math.ads` and group N of `test_core.adb`. 0001 to 0006 left open. |
 | 2 | Statements 0001 to 0006 added from `fsac-types.ads`. Header, section 2 and sections 5 and 7 updated. Note 2 rewritten (types now read); notes 6 to 9 added. Findings F-NUM-4 and F-NUM-5 added. Evidence of 0014 and 0016 now cites 0003 and 0002. |
+| 3 | F-NUM-1 updated: the damper reference model now exists, with limited scope. No statement changed meaning. |
