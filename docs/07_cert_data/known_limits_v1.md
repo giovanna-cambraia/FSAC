@@ -3,7 +3,7 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/07_cert_data/known_limits_v1.md` |
-| Revision | 6 |
+| Revision | 7 |
 | Purpose | One place that says what the v1 baseline does not do, which findings are still open, and what closed them |
 | Baseline | The `v1` tag (`git show v1`), with additions at `v1.1` (sanitizer runs) and `v1.2` (damper reference model). The record of what ran is the message of each tag |
 | Status | **A statement of limits, not of compliance.** Read this before giving any weight to a pass in `verification_campaign.md` |
@@ -79,3 +79,4 @@ Only this: at the tagged commit, `verification/run_campaign.sh` printed the resu
 | 4 | Plant model results (P-1 to P-4) added to L-4 and to the F-INT-1 row. F-ACT-3 stays open: P-5 is not run. |
 | 5 | P-5 (isolated) result added to the actuator row. F-ACT-3 stays open. |
 | 6 | Finding number corrected: the Python-model finding is F-NUM-1, not F-NUM-4 (F-NUM-4 is a different finding). Control-laws row range now F-5 to F-12. |
+| 7 | F-12 decided: Nominal at a demand exactly equal to Out_Limit, stated in clause C6 of the damper header (`c114138`). The model still follows the body there, so it is not independent on that point. |
