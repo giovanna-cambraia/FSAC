@@ -51,8 +51,12 @@
    --                          integrator is unchanged, status is Input_Invalid.
    --    C5  Hold counter.     0 after a valid frame, +1 per invalid frame,
    --                          never above Max_Uncorrected_Frames.
-   --    C6  Status truth.     Saturated means the command is at the position
-   --                          limit (proved). That Rate_Limited means the rate
+   --    C6  Status truth.     Saturated implies the command is at the position
+   --                          limit (proved). The converse does not hold: at a
+   --                          demand exactly equal to Out_Limit the command is on
+   --                          the limit and the status is Nominal; Saturated needs
+   --                          the demand strictly beyond it (HLR-CTL-0029, F-12).
+   --                          That Rate_Limited means the rate
    --                          limiter acted is shown by test, not by proof.
    --    C7  Closed state.     If the state is consistent with the parameters
    --                          before the call, it is consistent after it
