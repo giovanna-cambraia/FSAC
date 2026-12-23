@@ -3,7 +3,7 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/07_cert_data/known_limits_v1.md` |
-| Revision | 7 |
+| Revision | 8 |
 | Purpose | One place that says what the v1 baseline does not do, which findings are still open, and what closed them |
 | Baseline | The `v1` tag (`git show v1`), with additions at `v1.1` (sanitizer runs) and `v1.2` (damper reference model). The record of what ran is the message of each tag |
 | Status | **A statement of limits, not of compliance.** Read this before giving any weight to a pass in `verification_campaign.md` |
@@ -40,7 +40,7 @@ A learning and portfolio baseline of a flight-stability computer: a SPARK core (
 
 | Area | IDs | Limit | Effect |
 | :--- | :--- | :--- | :--- |
-| Mode logic | F-MOD-1 | `Demand` and `Profile_Of` have no contract. The demand table rests on tests | A wrong row would pass the proof |
+| Mode logic | F-MOD-1 | `Profile_Of` has no contract. `Demand` has a proved postcondition (M1 to M3, v1.6) that pins the Fail_Passive and Normal anchors and "at least Direct"; the Degraded_1 against Degraded_2 split and the exact Direct row rest on tests. The clauses share an author with the body | A wrong row would pass the proof |
 | | F-MOD-2 | A persistently unusable sensor may never be latched Failed (derived from specifications, a question) | The mode could stay Normal until all sensors are lost |
 | | F-MOD-3 | `Mode_State` is a public record | The one-way latch is a property of `Update`, not of the type |
 | | F-MOD-6 | The gain floor on `Kq` is typed as a surface limit and is never the binding limit in any test | The floor's effect is untested |
@@ -80,3 +80,4 @@ Only this: at the tagged commit, `verification/run_campaign.sh` printed the resu
 | 5 | P-5 (isolated) result added to the actuator row. F-ACT-3 stays open. |
 | 6 | Finding number corrected: the Python-model finding is F-NUM-1, not F-NUM-4 (F-NUM-4 is a different finding). Control-laws row range now F-5 to F-12. |
 | 7 | F-12 decided: Nominal at a demand exactly equal to Out_Limit, stated in clause C6 of the damper header (`c114138`). The model still follows the body there, so it is not independent on that point. |
+| 8 | F-MOD-1 partly closed: `Demand` postcondition M1 to M3 (proof 266). |

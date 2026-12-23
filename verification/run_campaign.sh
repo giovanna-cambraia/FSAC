@@ -26,7 +26,7 @@ B="$ROOT/build/campaign"
 mkdir -p "$B"
 
 # ---- expected values (edit with the campaign document) ----
-EXP_PROOF="265"
+EXP_PROOF="266"
 EXP_BRIDGE="39/0";   EXP_SENSOR="154/0";  EXP_BOOT="846/0";   EXP_GW="4822/0"
 EXP_GW_COV="lines 100.00% of 141, branches 100.00% of 112, calls 100.00% of 19"
 EXP_BOOT_COV="lines 100.00% of 121, branches 100.00% of 122, calls 100.00% of 38"

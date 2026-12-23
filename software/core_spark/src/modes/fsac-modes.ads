@@ -189,7 +189,25 @@ is
         Degraded_1
       else
         Normal)
-     with Global => null;
+     with
+       Global => null,
+       Post   =>
+         --  M1: no healthy LRU, or a long total sensor loss, is Fail_Passive
+         (if Lost >= Lost_Limit or else I.Healthy_Lrus = 0 then
+            Demand'Result = Fail_Passive)
+         --  M2: two failed sensors, or a single healthy LRU, is at least Direct
+         and then
+           (if I.Failed_Sensors >= 2 or else I.Healthy_Lrus = 1 then
+              Demand'Result >= Direct)
+         --  M3: Normal is demanded only when nothing is degraded, and always then
+         and then
+           ((Demand'Result = Normal) =
+              (Lost < Lost_Limit
+               and then I.Healthy_Lrus = Num_Lrus
+               and then I.Failed_Sensors = 0
+               and then not I.Actuator_Degraded
+               and then Unresolved < Unresolved_Limit
+               and then Saturated < Saturation_Limit));
 
    --  The frame update (demand, then latch)
 
