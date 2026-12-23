@@ -207,7 +207,25 @@ is
                and then I.Failed_Sensors = 0
                and then not I.Actuator_Degraded
                and then Unresolved < Unresolved_Limit
-               and then Saturated < Saturation_Limit));
+               and then Saturated < Saturation_Limit))
+         --  M4: the Degraded_2 triggers demand at least Degraded_2
+         and then
+           (if Unresolved >= Unresolved_Limit
+               or else Saturated >= Saturation_Limit
+               or else (I.Failed_Sensors = 1 and then I.Actuator_Degraded)
+            then Demand'Result >= Degraded_2)
+         --  M5: the Degraded_1 triggers demand at least Degraded_1
+         and then
+           (if I.Failed_Sensors = 1
+               or else I.Healthy_Lrus = 2
+               or else I.Actuator_Degraded
+            then Demand'Result >= Degraded_1)
+         --  M6: Direct or worse only when a Direct or Fail_Passive trigger holds
+         and then
+           (if Demand'Result >= Direct then
+              (Lost >= Lost_Limit
+               or else I.Healthy_Lrus <= 1
+               or else I.Failed_Sensors >= 2));
 
    --  The frame update (demand, then latch)
 

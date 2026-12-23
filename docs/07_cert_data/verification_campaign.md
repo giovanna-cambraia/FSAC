@@ -3,7 +3,7 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/07_cert_data/verification_campaign.md` |
-| Revision | 8 |
+| Revision | 9 |
 | Purpose | What is run, the exact command, the expected result, and the record of a run, with the commit and the tool versions |
 | Platform | Windows, Git Bash (MINGW64), work machine, repo at `~/projetos-dv/FSAC` |
 | Status | **A record of runs on the owner's machine. Not a certification record.** No run is independent |
@@ -23,7 +23,7 @@
 | :-: | :--- | :--- |
 | V-01 | Core build, debug profile (`gprbuild -P software/core_spark/fsac_core.gpr -XFSAC_PROFILE=debug -f`) | clean: no warning, no error (`-gnatwe`) |
 | V-02 | Core build, release profile (same, release) | clean |
-| V-03 | Proof (`gnatprove -P software/core_spark/fsac_core.gpr`) | all checks proved, 266 checks (the `Demand` postcondition, clauses M1 to M3, added one) |
+| V-03 | Proof (`gnatprove -P software/core_spark/fsac_core.gpr`) | all checks proved, 266 checks (the `Demand` postcondition, clauses M1 to M6; M1 to M3 added one, M4 to M6 changed nothing) |
 | V-04 | Bridge test (`gprbuild -P fsac_bridge_tests.gpr`, `./test_bridge`) | 39 passed, 0 failed |
 | V-05 | Sensor driver, C (`test_sensor_ingest.c` with `fsac_sensor_ingest.c`) | 154 passed, 0 failed |
 | V-06 | Secure boot, C (`test_secure_boot.c` with `fsac_secure_boot.c`) | 846 passed, 0 failed |
@@ -120,3 +120,4 @@ Results of the individual runs of this phase, for reference (each at the commit 
 | 6 | V-27 to V-29 added (plant model P-1 trace, `test_plant_loop`, `test_plant_modes`). The campaign now has 27 runs. They lock the arithmetic and the reproducibility of the placeholder plant. The sweep and the mode-change steps are results to read; no margin is recorded (10 percent unresolved). |
 | 7 | V-30 added (`test_plant_actuator`, P-5 isolated). The campaign now has 28 runs. Only reproducibility is locked; F-ACT-3 stays open. |
 | 8 | Proof total 265 to 266: `Fsac.Modes.Demand` gained a postcondition (M1 to M3, F-MOD-1 partly closed). No run added; the campaign stays at 28 runs. |
+| 9 | `Demand` postcondition extended with M4 to M6 (F-MOD-1 narrowed). Proof total stays 266; the campaign stays at 28 runs. |
