@@ -75,6 +75,9 @@
 --    V4  Trusted follows the rule above, and a trusted frame leaves the
 --        observer initialized with age 0.
 --    V5  The Cross_Check state stays consistent and Failed stays latched.
+--    V6  The value is reference-aided exactly when two sensors are usable
+--        after the update, the decision was Located and the located outlier
+--        is still usable.
 --
 --  NOT COVERED HERE (so the mode logic must handle it)
 --    Duplex with an unresolved disagreement and no usable reference (or a
@@ -196,6 +199,17 @@ is
                   and then Output.Check.Result = Cross_Check.All_Agree)))
          and then
            (if Output.Trusted then
-              State.Obs.Initialized and then State.Obs.Age = 0);
+              State.Obs.Initialized and then State.Obs.Age = 0)
+
+         --  V6: aided exactly when a located outlier still sits in a usable pair
+         and then
+           (Output.Aided =
+              (Mid_Value_Select.Count_Usable
+                 (R, Cross_Check.Health_Of (State.Check)) = 2
+               and then Output.Check.Result = Cross_Check.Located
+               and then Usable
+                          (R (Output.Check.Outlier),
+                           Cross_Check.Health_Of (State.Check)
+                             (Output.Check.Outlier))));
 
 end Fsac.Signal_Mgmt.Voter;

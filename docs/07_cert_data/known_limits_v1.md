@@ -3,7 +3,7 @@
 | Item | Value |
 | :--- | :--- |
 | File | `docs/07_cert_data/known_limits_v1.md` |
-| Revision | 10 |
+| Revision | 11 |
 | Purpose | One place that says what the v1 baseline does not do, which findings are still open, and what closed them |
 | Baseline | The `v1` tag (`git show v1`), with additions at `v1.1` (sanitizer runs) and `v1.2` (damper reference model). The record of what ran is the message of each tag |
 | Status | **A statement of limits, not of compliance.** Read this before giving any weight to a pass in `verification_campaign.md` |
@@ -44,7 +44,7 @@ A learning and portfolio baseline of a flight-stability computer: a SPARK core (
 | | F-MOD-2 | A persistently unusable sensor may never be latched Failed (derived from specifications, a question) | The mode could stay Normal until all sensors are lost |
 | | F-MOD-3 | `Mode_State` is a public record | The one-way latch is a property of `Update`, not of the type |
 | | F-MOD-6 | The gain floor on `Kq` is typed as a surface limit and is never the binding limit in any test | The floor's effect is untested |
-| Signal management | F-SIG-12, F-SIG-16 | `Predict` has a proved postcondition (P1 to P3, after v1.7), closed in part: P1 restates the body and shares its author, so it does not show the formula is right. No clause says when `Aided` must be true | A body that never aided would pass the proof. Only tests VT-05 and VT-11 would catch it |
+| Signal management | F-SIG-12, F-SIG-16 | `Predict` has a proved postcondition (P1 to P3, after v1.7), closed in part: P1 restates the body and shares its author, so it does not show the formula is right. `Aided` has a proved clause (V6, after v1.8), closed in part: it is stated on the published cross-check report, which the Voter's postcondition does not tie to the cross-check result | A body that reported Unresolved and did not aid could still pass the proof. Only tests would catch it |
 | | F-SIG-8, F-SIG-10 | The three-sensor decision, the two-sensor reference rule and the bucket arithmetic have no contract clause | Tested only |
 | Control laws | `HLR_CTL.md` F-5 to F-12 | Gain-schedule tests cover 5 of 8 breakpoints. The integrator clamp is never reached by a test. No test builds an invalid parameter set. Two separate floors act on `Kq` (F-9). The mode logic reverts on a different counter than the damper's hold counter (F-10). The header of the damper does not say which demand the anti-windup test uses; the body implements the demand after this frame's integrator step, and the header's equality case is now stated (F-11, F-CTL-11). At a demand exactly at Out_Limit the integrator updates and the status is Nominal, as clause C6 of the damper header states (F-12). The Fixed_Math header cites an independent Python model that did not exist until the damper one (F-NUM-1 of `HLR_NUM.md`) | See the file |
 | Numerics, bridge | F-NUM-2, F-NUM-3, F-BRG-1 | `To_Rate_Error` has no test. Row 4 over row 5 of `Classify` is untested | Small |
@@ -83,3 +83,4 @@ Only this: at the tagged commit, `verification/run_campaign.sh` printed the resu
 | 8 | F-MOD-1 partly closed: `Demand` postcondition M1 to M3 (proof 266). |
 | 9 | F-MOD-1 narrowed: M4 to M6 added (proof still 266). |
 | 10 | F-SIG-12 closed in part: `Predict` postcondition P1 to P3 added (proof 267). Control-laws row corrected: C6 states the F-12 equality case. |
+| 11 | F-SIG-16 closed in part: Voter property V6 added (proof still 267). |
