@@ -118,7 +118,7 @@ Proofs of the `Update` clauses are conditional on the precondition `Consistent (
 
 ### 3.4 Observer (`Fsac.Signal_Mgmt.Observer`)
 
-The proofs of O1 and O2 are stated **in terms of `Predict`, which has no contract** (note 17). They show how the update uses the prediction, not that the prediction is right.
+The proofs of O1 and O2 are stated **in terms of `Predict`**, whose own postcondition (P1 to P3) restates its body (note 17). They show how the update uses the prediction, not that the prediction is right.
 
 | ID | Statement | Method | Evidence | State |
 | :--- | :--- | :-: | :--- | :-: |
@@ -188,7 +188,7 @@ Proofs of the `Step` clauses are conditional on `Cross_Check.Consistent (State.C
 
 **Note 16: the voter link.** The same-frame exclusion is a Voter property (0037).
 
-**Note 17: `Predict` has no contract.** O1 and O2 say the update follows `Predict`. They do not say `Predict` computes A times the estimate plus B times the command. **[rev 6]** `Predict` now has a postcondition (P1 to P3, proved, 267 checks), so a `Predict` that always returned 0 now fails the proof. P1 restates the body and shares its author, so it does not show the formula is the right airframe model. Finding F-SIG-12, closed in part.
+**Note 17: what the `Predict` contract shows.** O1 and O2 say the update follows `Predict`. They do not say `Predict` computes A times the estimate plus B times the command. **[rev 6]** `Predict` now has a postcondition (P1 to P3, proved, 267 checks), so a `Predict` that always returned 0 now fails the proof. P1 restates the body and shares its author, so it does not show the formula is the right airframe model. Finding F-SIG-12, closed in part.
 
 **Note 18: the correction formula is test-only.** The contract allows any estimate between the prediction and the measurement. OB-09 and OB-10 pin the ends of L, and OB-05 the middle with a wide tolerance.
 
@@ -267,4 +267,4 @@ Proofs of the `Step` clauses are conditional on `Cross_Check.Consistent (State.C
 | 3 | Statements 0013 to 0024 added from `fsac-signal_mgmt-cross_check.ads` and group XC. |
 | 4 | Statements 0025 to 0034 added from `fsac-signal_mgmt-observer.ads` and group OB. |
 | 5 | Statements 0035 to 0048 added from `fsac-signal_mgmt-voter.ads` and groups VT and IT. The SIG range is complete. 0011 now verified (Voter evidence); 0024 points to 0037. Notes 19 and 22 to 27 added or rewritten; findings F-SIG-16 to F-SIG-20 added; F-SIG-3 and F-SIG-14 updated. |
-| 6 | F-SIG-12 closed in part: `Predict` has a proved postcondition (P1 to P3). Evidence of 0026 updated; note 17 updated. No statement changed meaning. |
+| 6 | F-SIG-12 closed in part: `Predict` has a proved postcondition (P1 to P3). Evidence of 0026 updated; note 17 updated. No statement changed meaning. Text that still said `Predict` has no contract corrected. |
