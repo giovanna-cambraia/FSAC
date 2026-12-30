@@ -123,7 +123,7 @@ The proofs of O1 and O2 are stated **in terms of `Predict`, which has no contrac
 | ID | Statement | Method | Evidence | State |
 | :--- | :--- | :-: | :--- | :-: |
 | `HLR-SIG-0025` | The model coefficients A and B shall lie within plus or minus 2.0, the correction gain L between 0.0 and 1.0, and the maximum reference age between 1 and Max_Uncorrected_Frames (24) frames. | Inspection, Test | Subtypes `Model_Coeff`, `Unit_Gain`, `Max_Age_Frames`, record `Observer_Params`. OB-08 uses A = 2.0, OB-10 uses L = 1.0, OB-09 uses L = 0. **A, B, L and Max_Age 8 are placeholders** (note 12). | partly verified (notes 1, 12) |
-| `HLR-SIG-0026` | The prediction shall be A times the estimate plus B times the previous surface command, in Q16 arithmetic, saturated and clamped to the Body_Rate range. | Test | `Predict`. OB-03, OB-04, OB-08, OB-12. **No contract clause** (note 17). | partly verified (notes 1, 17) |
+| `HLR-SIG-0026` | The prediction shall be A times the estimate plus B times the previous surface command, in Q16 arithmetic, saturated and clamped to the Body_Rate range. | Test | `Predict`. OB-03, OB-04, OB-08, OB-12. **Also proof after v1.7:** the `Predict` postcondition, clauses P1 (the formula restated), P2 and P3 (sign from a zero estimate when B >= 0), 267 checks. P1 protects against edits, not against a wrong formula (note 17). | partly verified (notes 1, 17) |
 | `HLR-SIG-0027` | When the measurement is trusted, the update shall mark the observer initialised, set the age to 0, and give an estimate that lies between the prediction and the measurement. | Proof, Test | Property O1. OB-02, OB-07c, OB-09, OB-10, OB-12a. | verified (notes 1, 17) |
 | `HLR-SIG-0028` | When the measurement is trusted, the new estimate shall be the prediction plus L times (measurement minus prediction). With L = 0 the measurement shall not move the estimate; with L = 1 the estimate shall copy the measurement. | Test | OB-09, OB-10, OB-05. The contract says only "between" (0027) (note 18). | partly verified (notes 1, 18) |
 | `HLR-SIG-0029` | When the measurement is not trusted, the new estimate shall be exactly the prediction, and the measurement shall have no influence. | Proof, Test | Property O2, estimate clause. OB-03, OB-06, OB-12b. | verified (notes 1, 17) |
@@ -188,7 +188,7 @@ Proofs of the `Step` clauses are conditional on `Cross_Check.Consistent (State.C
 
 **Note 16: the voter link.** The same-frame exclusion is a Voter property (0037).
 
-**Note 17: `Predict` has no contract.** O1 and O2 say the update follows `Predict`. They do not say `Predict` computes A times the estimate plus B times the command. A `Predict` that always returned 0 would pass every proof here and fail OB-03, OB-04 and OB-08. Finding F-SIG-12.
+**Note 17: `Predict` has no contract.** O1 and O2 say the update follows `Predict`. They do not say `Predict` computes A times the estimate plus B times the command. **[rev 6]** `Predict` now has a postcondition (P1 to P3, proved, 267 checks), so a `Predict` that always returned 0 now fails the proof. P1 restates the body and shares its author, so it does not show the formula is the right airframe model. Finding F-SIG-12, closed in part.
 
 **Note 18: the correction formula is test-only.** The contract allows any estimate between the prediction and the measurement. OB-09 and OB-10 pin the ends of L, and OB-05 the middle with a wide tolerance.
 
@@ -240,7 +240,7 @@ Proofs of the `Step` clauses are conditional on `Cross_Check.Consistent (State.C
 | F-SIG-9 | The precondition `Consistent` can be broken by changing Persistence between frames (note 11). | Decide whether Persistence is fixed per flight; or add a re-base procedure |
 | F-SIG-10 | No test isolates "the other sensors' counters go down on Located" (note 15). | Add one: sensor 3 Suspect at count 2, sensor 2 located for one frame, expect sensor 3 at count 1 |
 | F-SIG-11 | `Persistence_Frames` and `Age_Frames` both rely on `Max_Uncorrected_Frames`, declared in a file I have not read. | Cite its location when `fsac.ads` is read |
-| F-SIG-12 | `Predict` has no postcondition (note 17). | Add a postcondition that states the formula, or at least the clamp; otherwise label 0026 as test-only in the header |
+| F-SIG-12 | `Predict` has no postcondition (note 17). | **Closed in part after v1.7:** `Predict` has clauses P1 to P3 (proved). Remaining: the formula is the body restated, and the header comment should be updated to cite them |
 | F-SIG-13 | The header says the tests pin the 1.024 bias. OB-05 pins it to about 1 percent (note 21). | Tighten the bounds around 20_478, or reword the header |
 | F-SIG-14 | With `Max_Age = 24` the reference never expires, and the Voter's coupling rule allows it (note 19). No test uses it. | Restrict `Max_Age_Frames` to 1 .. 23, or let the age saturate at 25; add a test with the largest legal Max_Age |
 | F-SIG-15 | The header comment on `Predict` writes "a * estimate" in lower case. | Change to "A * estimate" when the file is next edited |
@@ -267,3 +267,4 @@ Proofs of the `Step` clauses are conditional on `Cross_Check.Consistent (State.C
 | 3 | Statements 0013 to 0024 added from `fsac-signal_mgmt-cross_check.ads` and group XC. |
 | 4 | Statements 0025 to 0034 added from `fsac-signal_mgmt-observer.ads` and group OB. |
 | 5 | Statements 0035 to 0048 added from `fsac-signal_mgmt-voter.ads` and groups VT and IT. The SIG range is complete. 0011 now verified (Voter evidence); 0024 points to 0037. Notes 19 and 22 to 27 added or rewritten; findings F-SIG-16 to F-SIG-20 added; F-SIG-3 and F-SIG-14 updated. |
+| 6 | F-SIG-12 closed in part: `Predict` has a proved postcondition (P1 to P3). Evidence of 0026 updated; note 17 updated. No statement changed meaning. |

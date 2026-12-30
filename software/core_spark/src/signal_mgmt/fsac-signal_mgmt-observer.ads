@@ -96,6 +96,7 @@
 --    starting values so the code runs and is tested. Replace them with the
 --    values from the plant identification (models/plant_6dof/).
 
+with Fsac.Fixed_Math;
 with Fsac.Signal_Mgmt.Cross_Check;
 with Fsac.Signal_Mgmt.Mid_Value_Select;
 
@@ -168,7 +169,24 @@ is
      (S   : Observer_State;
       P   : Observer_Params;
       Cmd : Surface_Cmd) return Body_Rate
-     with Global => null;
+     with
+       Global => null,
+       Post   =>
+         --  P1: the model step, as the header states it
+         Predict'Result =
+           Fsac.Fixed_Math.To_Body_Rate
+             (Fsac.Fixed_Math.Add_Sat
+                (Fsac.Fixed_Math.Mul_Q (P.A, S.Estimate),
+                 Fsac.Fixed_Math.Mul_Q (P.B, Cmd)))
+         --  P2: from a zero estimate, a non-negative command with B >= 0
+         --  never predicts a negative rate
+         and then
+           (if S.Estimate = 0 and then Cmd >= 0 and then P.B >= 0 then
+              Predict'Result >= 0)
+         --  P3: the mirror image for a non-positive command
+         and then
+           (if S.Estimate = 0 and then Cmd <= 0 and then P.B >= 0 then
+              Predict'Result <= 0);
    --  a * estimate + B * command, saturated and clamped to Body_Rate
 
    procedure Update
